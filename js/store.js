@@ -128,11 +128,16 @@ function crate(c, p, x, z, face, w, d, y) { // qiya yashik uyumi bilan
   const r = p.fy / 2, lz = p.fz * 1.03, sw = p.fx * 1.02, ball = p.shape === 'round' && !p.pack;
   let nx = Math.max(1, Math.floor((w - .05) / (2 * sw))), nz = Math.max(1, Math.floor((d - .05) / (2 * lz))); while (nx * nz > 150) { if (nx * sw > nz * lz) nx--; else nz--; }
   const L = [], st = Math.sin(t), ct = Math.cos(t), put = (X, Y, Z, k) => { L.push({ x: x + X, y: y + Y * ct - Z * st, z: z + Y * st + Z * ct, ...lie(), sc: .95 + rnd() * .1, k }); }, lie = () => { const a = (face < 0 ? Math.PI : 0) + (ball ? (rnd() - .5) * 3 : (rnd() - .5) * (p.pack ? .16 : .5)); return { yaw: a, tilt: ball ? .35 + rnd() * .5 : t * Math.cos(a) + (p.pack ? .06 : .12) }; };
+  if (p.foto) { // surat qatorlari zina kabi: har qator oldingisining ustidan koʻrinib turadi
+    const h = p.fz * 2, n = Math.max(1, Math.floor((w - .05) / (p.fx * (p.shape === 'melon' || p.pack ? 1.95 : 1.75)))), gap = Math.max(h * (p.shape === 'melon' ? .95 : p.pack ? .62 : p.lean < .7 ? .5 : .66), .034), m = Math.max(1, Math.floor((d - .07 - h * Math.cos(p.lean)) / gap) + 1), L = [], st = Math.sin(t), ct = Math.cos(t), pw = (w - .05) / n, D = (m - 1) * gap;
+    for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const X = Math.max(-w / 2 + p.fx + .012, Math.min(w / 2 - p.fx - .012, (i + .5 + (j % 2 && n > 2 ? .25 : -.25) * (n > 2)) * pw - (w - .05) / 2 + (rnd() - .5) * pw * .3)), Z = face * (j * gap - D / 2 + (rnd() - .5) * gap * (p.pack ? .2 : .55)), Y = hh * .7 + .03 * (1 - (2 * X / w) ** 2) + rnd() * h * (p.pack ? .04 : .16); L.push({ x: x + X, y: y + Y * ct - Z * st, z: z + Y * st + Z * ct, yaw: (face < 0 ? Math.PI : 0) + (rnd() - .5) * (p.pack ? .2 : .45), tilt: 0, sc: .9 + rnd() * .18, k: 1, s: .74 + rnd() * .22, v: p.pack || p.shape === 'melon' || p.lean < .7 ? 0 : rnd() * 5 | 0 }); }
+    c.slot(p, L, [x - w / 2, y, z - d / 2, x + w / 2, y + .34, z + d / 2], 1.02);
+  } else {
   const px = (w - .05) / nx, pz = (d - .05) / nz, dome = (X, Z) => .035 * (1 - (2 * X / w) ** 2) * (1 - (2 * Z / d) ** 2);
   const b0 = hh * (p.shape === 'melon' ? .2 : .62);
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const X = (i + .5) * px - (w - .05) / 2 + (rnd() - .5) * px * .22, Z = (j + .5) * pz - (d - .05) / 2 + (rnd() - .5) * pz * .22; put(X, b0 + dome(X, Z) + rnd() * r * .25, Z, 0); }
   for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) if (rnd() < .8) { const X = (i + 1) * px - (w - .05) / 2, Z = (j + 1) * pz - (d - .05) / 2; put(X, b0 + dome(X, Z) + r * (p.shape === 'melon' ? 1.25 : 1.15), Z, 1); }
-  c.slot(p, L, [x - w / 2, y, z - d / 2, x + w / 2, y + .34, z + d / 2], 1.02);
+  c.slot(p, L, [x - w / 2, y, z - d / 2, x + w / 2, y + .34, z + d / 2], 1.02); }
   // narx kartochkasi
   const tz = z - face * (d / 2 + .03), ty = y + .44, tw = .3, th = .1325, u = tagUV(p), f = face; g.box(x, y + .02, tz, .012, .44, .012, '#8E969E', {}, .8); g.box(x, ty - .006, tz, tw + .014, th + .012, .01, RED, {}, .2);
   g.quad([x - f * tw / 2, ty, tz + f * .0065], [x + f * tw / 2, ty, tz + f * .0065], [x + f * tw / 2, ty + th, tz + f * .0065], [x - f * tw / 2, ty + th, tz + f * .0065], W1, u, .1);
@@ -156,9 +161,9 @@ function breadShelf(x, z, yaw, w, groups, glow) { // har ustun bitta guruh
   lv.forEach((y, i) => {
     const D = d - .04 - i * .05; g.box(0, y - .03, D / 2, w - .06, .03, D, '#C79A64', { front: { uv: wood, c: '#E3BE8C' } });
     for (let k = 0; k < 2; k++) {
-      const p = ps[n++ % ps.length], cw = (w - .08) / 2, cx = (k - .5) * cw, L = [], a = p.fx * 2.06, b = p.fz * 1.8, nx = Math.max(1, Math.floor((cw - .06) / a)), nz = Math.max(1, Math.floor((D - .08) / b)), lay = p.shape === 'flatbread' ? 3 : 2, lh = p.fy * .8;
+      const p = ps[n++ % ps.length], cw = (w - .08) / 2, cx = (k - .5) * cw, L = [], a = p.fx * 2.06, ex = p.foto ? p.fz * Math.cos(p.lean) + .02 : 0, b = p.fz * (p.foto ? .85 : 1.8), nx = Math.max(1, Math.floor((cw - .06) / a)), nz = Math.max(1, Math.floor((D - .08 - ex * 2) / b)), lay = p.foto ? 1 : p.shape === 'flatbread' ? 3 : 2, lh = p.fy * .8;
       const br = '#7A5230'; g.box(cx, y, D - .02, cw - .02, .06, .016, br); g.box(cx, y, .06, cw - .02, .06, .016, br); for (const s of [-1, 1]) g.box(cx + s * (cw / 2 - .015), y, D / 2, .016, .06, D - .06, br);
-      for (let q = 0; q < lay; q++) for (let j = 0; j < nz; j++) for (let e = 0; e < nx; e++) { if (q && rnd() < .18) continue; L.push({ x: cx + (e + .5) * (cw - .06) / nx - (cw - .06) / 2 + (rnd() - .5) * .01, y: y + .012 + p.fz * .4 + q * lh, z: .07 + (j + .5) * (D - .1) / nz, yaw: (rnd() - .5) * .3, tilt: .42, sc: .96 + rnd() * .08 }); }
+      for (let q = 0; q < lay; q++) for (let j = 0; j < nz; j++) for (let e = 0; e < nx; e++) { if (q && rnd() < .18) continue; L.push({ x: cx + (e + .5) * (cw - .06) / nx - (cw - .06) / 2 + (rnd() - .5) * .01, y: y + .012 + (p.foto ? 0 : p.fz * .4 + q * lh), z: .07 + ex + (j + .5) * (D - .1 - ex * 2) / nz, yaw: (rnd() - .5) * (p.foto ? .14 : .3), tilt: p.foto ? 0 : .42, k: 1, s: p.foto ? .74 + rnd() * .14 : 1.03, sc: .96 + rnd() * .08 }); }
       c.slot(p, L, [cx - cw / 2, y, .02, cx + cw / 2, y + .3, D], 1.05); c.loc(p, cx);
       const u = tagUV(p), tw = .21, th = .0928; g.quad([cx - tw / 2, y - .02, D + .004], [cx + tw / 2, y - .02, D + .004], [cx + tw / 2, y + th - .02, D + .002], [cx - tw / 2, y + th - .02, D + .002], W1, u, .1);
     }
@@ -281,11 +286,11 @@ export function layout(A, SG) { // SG: belgilar atlasi
 export function buildChunk(c, rowsNear = 2) {
   const N = new Geo(9000, 16000), F = new Geo(2500, 5000); N.stamp(c.fix, 0, 0, 0); F.stamp(c.fix, 0, 0, 0);
   for (const s of c.slots) {
-    s.rN = []; s.rF = []; const n = s.list.length, loose = s.p.loose, t0 = product(s.p, 0), t1 = product(s.p, 1); let top = 0;
-    s.list.forEach((e, i) => {
-      const back = e.r || 0; let sh = s.shade * (loose ? (e.k === 0 ? .8 : 1.03) : (back ? .62 : 1.0) * (.93 + rnd() * .1));
-      s.rN[i] = back && back >= rowsNear ? null : N.stamp(t0, e.x, e.y, e.z, e.yaw || 0, e.sc || 1, sh, e.tilt || 0);
-      const far = loose ? (e.k === 0 && s.p.shape !== 'melon' ? (i % 2 === 0) : true) : !back; s.rF[i] = far ? F.stamp(t1, e.x, e.y, e.z, loose ? e.yaw : 0, e.sc || 1, sh, e.tilt || 0) : null;
+    s.rN = []; s.rF = []; const n = s.list.length, loose = s.p.loose, t0 = product(s.p, 0), t1 = product(s.p, 1);
+    s.list.forEach((e, i) => { const a0 = e.v ? product(s.p, 0, e.v) : t0, a1 = e.v ? product(s.p, 1, e.v) : t1;
+      const back = e.r || 0; let sh = s.shade * (loose ? (e.s || (e.k === 0 ? .8 : 1.03)) : (back ? .62 : 1.0) * (.93 + rnd() * .1));
+      s.rN[i] = back && back >= rowsNear ? null : N.stamp(a0, e.x, e.y, e.z, e.yaw || 0, e.sc || 1, sh, e.tilt || 0);
+      const far = loose ? (e.k === 0 && s.p.shape !== 'melon' ? (i % 2 === 0) : true) : !back; s.rF[i] = far ? F.stamp(a1, e.x, e.y, e.z, loose ? e.yaw : 0, e.sc || 1, sh, e.tilt || 0) : null;
     });
     if (!loose && !s.rF.some(Boolean)) { const e = s.list[n - 1]; s.rF[n - 1] = F.stamp(t1, e.x, e.y, e.z, 0, 1, .7 * s.shade); }
   }

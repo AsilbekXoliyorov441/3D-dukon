@@ -6,7 +6,7 @@ const db = () => new Promise((ok, no) => { const r = indexedDB.open('rasta', 1);
 const tx = async (m, f) => { const d = await db(); return new Promise((ok, no) => { const t = d.transaction('surat', m), q = f(t.objectStore('surat')); t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error); }); };
 export class Photos {
   constructor(view, atlas, shop) {
-    this.v = view; this.t = atlas; this.shop = shop; shop.photos = this; this.url = new Map; this.p = null; this.im = null;
+    this.v = view; this.t = atlas; this.shop = shop; shop.photos = shop.g.photos = this; this.url = new Map; this.p = null; this.im = null;
     $('#phIn').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) this.edit(f); };
     $('#pcPh').onclick = () => { const q = shop.g.inspect; if (!q) return; this.p = q.s.p; $('#phIn').click(); };
     $('#pcPx').onclick = () => { const q = shop.g.inspect; if (q) this.remove(q.s.p); };
@@ -37,6 +37,6 @@ export class Photos {
     try { await tx('readwrite', s => s.put(b, p.id)); this.shop.toast('Surat rastadagi hamma qadoqqa qoʻyildi'); } catch (e) { this.shop.toast('Surat qoʻyildi, lekin brauzer saqlashga ruxsat bermadi'); }
   }
   async remove(p) { this.put(p, null); const o = this.url.get(p.id); if (o) URL.revokeObjectURL(o); this.url.delete(p.id); this.refresh(); try { await tx('readwrite', s => s.delete(p.id)); } catch (e) {} this.shop.toast('Surat olib tashlandi'); }
-  refresh() { this.shop.rows.clear(); this.shop.sync(); this.shop.renderCat(); this.shop.nearKey = null; const q = this.shop.g.inspect; if (q) this.shop.cardInfo(q.s.p); }
+  refresh() { this.shop.rows.clear(); this.shop.sync(); this.shop.renderCat(); this.shop.nearKey = null; const q = this.shop.g.inspect; if (q) { this.shop.g.show(q.s.p); this.shop.cardInfo(q.s.p); } }
   close() { $('#ph').hidden = true; if (this.im && this.im.close) this.im.close(); this.im = null; }
 }

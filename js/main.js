@@ -9,20 +9,20 @@ import { Photos } from './photo.js';
 import { minimap, Plan } from './plan.js';
 import { S } from './store.js';
 import { mob } from './touch.js';
-const $ = s => document.querySelector(s), start = $('#start'), touch = matchMedia('(pointer:coarse)').matches, blocks = [...document.querySelectorAll('#mark b')], order = [6, 7, 8, 3, 4, 5, 0, 1, 2];
-const prog = k => { order.forEach((i, n) => blocks[i].classList.toggle('f', k * 9 > n + .5)); }, wait = () => new Promise(r => setTimeout(r));
-const fail = t => { $('#prog').textContent = t; };
+const $ = s => document.querySelector(s), start = $('#start'), touch = matchMedia('(pointer:coarse)').matches, LD = window.LD;
+const prog = k => LD.set(k), wait = () => new Promise(r => setTimeout(r));
+const fail = t => LD.fail(t);
 async function boot() {
   let view; try { view = new View($('#c')); } catch (e) { return fail('Bu brauzerda 3D (WebGL2) yoqilmagan. Chrome, Edge, Safari yoki Firefoxning yangi versiyasida ochib koʻring.'); }
   const small = touch && Math.min(screen.width, screen.height) < 900, gi = (() => { try { const g = view.r.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; } catch (e) { return ''; } })();
   if (small) { Q[1].dpr = 2; Q[1].min = .6; Q[0].dpr = 1.5; Q[0].min = .6; } // telefon ekrani zich: matn aniq chiqsin, og'ir kelsa govern() o'zi kamaytiradi
   view.level = 1; if (/swiftshader|llvmpipe|software|basic render/i.test(gi)) view.level = 0; view.resize();
-  const { tex, SG } = await load(view.r, small, k => prog(k * .55)); const sound = new Sound; sound.on = store.get('snd', true); const game = new Game(view);
-  await game.build(tex, SG, async k => { prog(.55 + k * .45); await wait(); }); view.onLevel = (l, q) => { $('#perf').dataset.l = l; };
+  const { tex, SG } = await load(view.r, small, k => prog(.1 + k * .4)); const sound = new Sound; sound.on = store.get('snd', true); const game = new Game(view);
+  await game.build(tex, SG, async k => { prog(.5 + k * .36); await wait(); }); view.onLevel = (l, q) => { $('#perf').dataset.l = l; };
   const saved = store.get('hero', null); if (saved && HEROES.some(h => h[0] === saved)) game.setHero(saved);
   const shop = new Shop(game, view, sound); game.cartList = shop.arr(); game.fillCart(); const photos = new Photos(view, tex.atlas, shop);
   // ---- videokartani o'lchash: birinchi kadrdan ravon bo'lishi uchun sifatni oldindan tanlaymiz ----
-  view.setLevel(view.level); for (const t of [tex.atlas, tex.signs, ...Object.values(tex.people)]) view.r.initTexture(t); await photos.load(); await wait();
+  view.setLevel(view.level); for (const t of [tex.atlas, tex.signs, ...Object.values(tex.people)]) view.r.initTexture(t); prog(.9); await photos.load(); prog(.94); await wait();
   const px = new Uint8Array(4), gl = view.r.getContext(), sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px), bench = n => { sync(); const t = performance.now(); for (let i = 0; i < n; i++) view.draw(); sync(); return (performance.now() - t) / n; };
   { game.mode = 'walk'; const P = { x: game.p.x, z: game.p.z }; for (const c of chunks) { c.mn.visible = true; c.mn.frustumCulled = false; } game.update(.016); for (const c of chunks) c.mn.visible = true; view.r.setScissorTest(false); view.draw(); sync(); for (const c of chunks) { c.mn.visible = false; c.isNear = false; c.mn.frustumCulled = true; } // hamma geometriya videokartaga oldindan yuklanadi
     game.p.x = -7.2; game.p.z = 3.6; game.p.yaw = game.c.yaw = Math.PI; game.c.tx = -7.2; game.c.tz = 3.6; game.update(.016); await wait(); bench(2); let ms = bench(4); const pick = store.get('q', 'a');
@@ -30,7 +30,7 @@ async function boot() {
   // boshlang'ich ekran: qahramon kameraga qarab turadi
   const menu = () => { game.mode = 'menu'; game.p.x = 9; game.p.z = 6.6; game.p.yaw = .02; game.cartHeld = true; }; menu(); const hb = $('#heroes'); HEROES.forEach(([n, t], i) => { const b = document.createElement('button'), s = document.createElement('span'); s.style.backgroundPosition = `${i * 100 / 3}% 0`; b.append(s, t); b.onclick = () => { game.setHero(n); store.set('hero', n); hb.querySelectorAll('button').forEach(e => e.setAttribute('aria-pressed', e === b)); }; b.setAttribute('aria-pressed', n === game.heroName); hb.append(b); });
   const D = { game, view, shop, sound, manual: false }; window.RASTA = D; controls(D); const mapDraw = minimap(D); D.plan = new Plan(game, shop);
-  D.ms = (performance.now() / 1000).toFixed(1).replace('.', ','); start.className = 'ready'; blocks.forEach(b => b.classList.add('f')); view.resize(); $('#enter').onclick = () => { sound.start(); sound.ui(); start.classList.add('go'); setTimeout(() => start.hidden = true, 420); document.body.classList.add('play'); game.p.x = 9; game.p.z = 10.2; game.p.yaw = Math.PI; const c = game.c; c.yaw = Math.PI; c.tx = 9; c.tz = 10.2; if (mob.matches) { c.dist = 3.7; c.pitch = .25; } c.d = c.dist; game.mode = 'walk'; view.cam.fov = 58; view.cam.updateProjectionMatrix(); try { window.focus(); } catch (e) {} setTimeout(() => $('#hint').classList.add('off'), 26000); };
+  D.ms = (performance.now() / 1000).toFixed(1).replace('.', ','); start.className = 'ready'; LD.open(); view.resize(); $('#enter').onclick = () => { sound.start(); sound.ui(); start.classList.add('go'); setTimeout(() => start.hidden = true, 420); document.body.classList.add('play'); game.p.x = 9; game.p.z = 10.2; game.p.yaw = Math.PI; const c = game.c; c.yaw = Math.PI; c.tx = 9; c.tz = 10.2; if (mob.matches) { c.dist = 3.7; c.pitch = .25; } c.d = c.dist; game.mode = 'walk'; view.cam.fov = 58; view.cam.updateProjectionMatrix(); try { window.focus(); } catch (e) {} setTimeout(() => $('#hint').classList.add('off'), 26000); };
   game.on.step = v => sound.step(v); game.on.beepFar = (x, z) => { const d = Math.hypot(x - game.p.x, z - game.p.z); if (d < 14) sound.beepFar(1 - d / 14); };
   let last = performance.now(), n = 0, ui = 0; const small2 = $('#perf'); D.step = dt => { game.update(dt); shop.tick(dt); view.draw(); };
   const loop = t => { requestAnimationFrame(loop); const ms = t - last; last = t; if (D.manual || document.hidden || shop.paused) return; const dt = Math.min(.05, ms / 1000); if (dt <= 0) return; game.update(dt); shop.tick(dt); shop.tipTick(); shop.bubTick(dt); view.draw(); if (game.mode !== 'menu') view.govern(ms); if (++n % 6 === 0) { sound.cart(game.p.real || 0); act(D); if (n % 12 === 0) { mapDraw(); shop.nearTick(); } if (n % 30 === 0 && !$('#set').hidden) small2.textContent = `Yuklandi: ${D.ms} s. `+`${Math.round(1000 / view.ft)} kadr/s, ${Q[view.level].name.toLowerCase()} sifat, ${view.r.info.render.calls} chizish chaqiruvi, ${Math.round(view.r.info.render.triangles / 1000)} ming uchburchak`; } };

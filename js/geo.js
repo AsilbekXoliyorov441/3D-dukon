@@ -126,9 +126,11 @@ const DIM = { tunets: [.1, .1, .04], shprot: [.1, .1, .03], mol: [.2, .13, .035]
 // savdodagi yarim uzunlik va qalinlik (metr); yo'q bo'lsa shakldan olinadi
 const LAY = { banan: [.1, .07], uzum: [.085, .065], limon: [.09, .05], avokado: [.075, .06], lavlagi: [.13, .06], kartosh: [.15, .08], kokat: [.13, .03], baton: [.16, .085], qora: [.1, .09], kruass: [.08, .05], berliner: [.045, .055], somsa: [.065, .035], nontosh: [.115, .045], patir: [.13, .035], xorazm: [.15, .028], qulup: [.022, .03] };
 const PACK = new Set(['kartosh', 'limon', 'avokado', 'lavlagi', 'kokat']), FLAT = new Set(['kartosh', 'limon', 'avokado', 'lavlagi', 'kokat', 'nontosh', 'patir', 'xorazm', 'somsa']);
+// 3D hajmda shakli buziladigan mahsulotlar: rastada yassi, konturi kesilgan surat, qoʻlda esa assets/hd dagi toʻliq surat (roʻyxat atlas.json `hd` da)
+const LEAN = { bodring: .6, sabzi: .6, baqlajon: .65, banan: .8, tarvuz: 1.15, qovoq: 1.15, limon: .8, avokado: .8, lavlagi: .8, kokat: .7, kartosh: .85, baton: .75 };
 export function fit(P) { // oʻlchamlarni surat nisbatiga moslash: yuzasi saqlanadi, surat choʻzilmaydi
   for (const p of P) {
-    const m = AT.m[p.id]; if (!m) continue; const a = m.a;
+    const m = AT.m[p.id]; if (!m) continue; const a = m.a; p.foto = AT.hd && AT.hd[p.id] || 0; p.lean = LEAN[p.id] || .95;
     if (p.loose) {
       const L = LAY[p.id], s = L ? L[0] : p.shape === 'pearlike' ? .046 : p.shape === 'melon' ? Math.max(p.w, p.h) : ['round', 'bun', 'flatbread'].includes(p.shape) ? p.w : p.h;
       p.fz = a > 1 ? s / a : s; p.fx = a > 1 ? s : s * a; p.fy = L ? L[1] : Math.min(p.fx, p.fz) * 1.94; p.pack = PACK.has(p.id); p.kind = FLAT.has(p.id) ? 'flat' : 'blob';
@@ -140,9 +142,10 @@ export function fit(P) { // oʻlchamlarni surat nisbatiga moslash: yuzasi saqlan
   }
 }
 const tpl = {};
-export function product(p, lod = 0) { // lod: 1 uzoq, 0 oddiy, -1 yaqin, -2 qoʻlda koʻrish (sochma mahsulot ham tik turadi)
-  const k = p.id + lod; if (tpl[k]) return tpl[k];
-  const g = new Geo(256, 512); if (p.o.ph) photo(g, p, lod); else solid(g, p, lod); return tpl[k] = g;
+const ROLL = [0, .55, -.6, .28, -.3]; // mevalar bir xil turmasin: surat oʻz tekisligida biroz buriladi
+export function product(p, lod = 0, v = 0) { // lod: 1 uzoq, 0 oddiy, -1 yaqin, -2 qoʻlda koʻrish (sochma mahsulot ham tik turadi)
+  const k = p.id + lod + '_' + v; if (tpl[k]) return tpl[k];
+  const g = new Geo(256, 512); if (p.o.ph) photo(g, p, lod); else if (p.foto) card(g, p, lod, ROLL[v]); else solid(g, p, lod); return tpl[k] = g;
 }
 // kesimning old yarmi: [x, z, nx, nz], x va z -1..1
 function half(kind, far, hi, p) {
@@ -153,6 +156,14 @@ function half(kind, far, hi, p) {
   }
   const X = far ? [-1, -.55, .55, 1] : hi ? [-1, -.97, -.9, -.78, -.6, -.4, -.2, 0, .2, .4, .6, .78, .9, .97, 1] : [-1, -.94, -.75, -.4, 0, .4, .75, .94, 1];
   return X.map(x => [x, Math.sqrt(Math.max(0, 1 - Math.pow(Math.abs(x), 2.6))), 0, 1]);
+}
+function card(g, p, lod, roll = 0) { // yassi surat, orqasidan ham oʻngidek koʻrinadi
+  const m = AT.m[p.id], F = cell(AT.f[p.id]), R = m.r[lod > 0 ? 1 : lod < 0 ? 2 : 0], lay = p.loose && lod !== -2, w = p.loose ? p.fx * 2 : p.w, h = p.loose ? p.fz * 2 : p.h, W1 = [1, 1, 1];
+  const S = lay ? Math.sin(p.lean) : 1, C = lay ? Math.cos(p.lean) : 0, cr = Math.cos(roll), sr = Math.sin(roll), z0 = lay ? h * C / 2 : p.loose ? 0 : p.d * .3;
+  for (const s of p.loose || lod < 0 ? [1, -1] : [1]) {
+    const b = g.nv; for (const r of R) for (const k of [1, 2]) { const x0 = (r[k] - .5) * w, y0 = (r[0] - .5) * h, q = Math.min(1, .5 + r[0] * .7), x = x0 * cr - y0 * sr, y = x0 * sr + y0 * cr + h / 2; g.v(s * x, y * S, z0 - y * C + (s < 0 ? -.0015 : 0), s * (k * 2 - 3) * .22, lay ? .3 : .1, s * (lay ? .88 : .96), F[0] + (F[2] - F[0]) * Math.min(.995, Math.max(.005, r[k] + (k === 1 ? .006 : -.006))), F[1] + (F[3] - F[1]) * (.004 + r[0] * .992), lay ? [q, q, q] : W1, .06); }
+    for (let j = 0; j < R.length - 1; j++) { const a = b + j * 2; g.t(a, a + 1, a + 3); g.t(a, a + 3, a + 2); }
+  }
 }
 function solid(g, p, lod) {
   const m = AT.m[p.id], F = cell(AT.f[p.id]), far = lod > 0, hi = lod < 0, loose = p.loose, kind = p.kind, soft = kind === 'puff' || kind === 'flat', W1 = [1, 1, 1];
