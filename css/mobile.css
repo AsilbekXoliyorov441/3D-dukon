@@ -1,0 +1,70 @@
+/* Telefon ko'rinishi. Hamma asosiy amal bosh barmoq yetadigan pastki qismda, panellar pastdan chiqadi va surib yopiladi. */
+#deps,#scrim,#catBar,#sndRow,.grab,.na,#pcM{display:none}
+@media (pointer:coarse){
+  body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}input,#paper{user-select:text;-webkit-user-select:text}
+  button,summary,a{touch-action:manipulation}button:active{opacity:.82}
+  .na{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:12px;background:var(--soft);color:var(--red);font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}.na.in{background:var(--red);color:#fff}
+  .nb{padding-right:6px}.nb:hover{background:#fff}.ng{text-align:left}#tip .kb{display:none}
+}
+.prod{content-visibility:auto;contain-intrinsic-size:auto 73px}
+.pa.in{background:var(--red);color:#fff;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}.pa.in.ok{background:var(--grn)}
+
+@media (max-width:760px){
+  :root{--rail:calc(76px + var(--sab));--gap:12px}
+  /* yuqori qator */
+  #top{left:var(--gap);right:var(--gap);top:calc(10px + var(--sat))}
+  #findBtn{height:48px;font-size:16px}#tools button{width:46px;height:44px}#bSnd{display:none!important}#sndRow{display:flex;align-items:center;justify-content:space-between;height:44px;font-weight:600;font-size:15px}#sndRow span{color:var(--mut)}#set{width:min(300px,calc(100vw - 24px))}.seg button{height:44px}
+  #toast{top:calc(70px + var(--sat))}.haslist #toast{top:calc(134px + var(--sat))}
+
+  /* pastki tasma: yurganda bo'limlar, rasta oldida shu rastadagi mahsulotlar */
+  #deps,#near{display:flex;left:0;right:0;bottom:0;height:var(--rail);padding:10px var(--gap) calc(10px + var(--sab));gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none;overscroll-behavior:contain;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -4px 20px rgba(16,22,36,.14);-webkit-mask:none;mask:none}
+  #deps::-webkit-scrollbar,#near::-webkit-scrollbar,#chips::-webkit-scrollbar{display:none}
+  #near{z-index:6;transform:translateY(10px)}#near.on{transform:none}
+  .dp{flex:none;display:flex;align-items:center;gap:8px;height:56px;padding:0 14px 0 8px;border-radius:14px;background:var(--soft);font-weight:600;font-size:15px;white-space:nowrap}.dp.sale{background:var(--yel);padding-left:14px}
+  .nb{max-width:none;height:56px;padding:0 6px 0 8px;background:var(--soft);box-shadow:none;border-radius:14px}.nb .ng{display:flex;align-items:center;gap:8px;height:56px}.nb:hover{background:var(--soft)}.nt{grid-template-columns:auto auto;justify-content:start;align-items:baseline;gap:1px 7px}.nt b{grid-column:1/3;display:block;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}.nt small{white-space:nowrap;max-width:74px;overflow:hidden;text-overflow:ellipsis}.nt span{font-size:16px;white-space:nowrap}.nb .na{background:#fff}.nb .na.in{background:var(--red)}
+  #joy{left:16px;bottom:calc(var(--rail) + 16px);width:120px;height:120px}
+  #cartBtn{right:var(--gap);bottom:calc(var(--rail) + 16px);height:60px;border-radius:18px}
+  #act{bottom:calc(var(--rail) + 152px);height:58px}
+  #tip span{font-size:18px}
+
+  /* ro'yxat: bitta qatorda keyingi mahsulot */
+  #list{left:var(--gap);right:var(--gap);width:auto;top:calc(68px + var(--sat));padding:4px;max-height:calc(100% - var(--rail) - 240px);overflow:auto}
+  #list .lm{display:flex;align-items:center}#list .lm>button{height:48px;flex:none;width:44px;display:grid;place-items:center;border-radius:10px}#list .lm>.lg{flex:1;width:auto;display:flex;align-items:center;gap:10px;text-align:left;padding:0 6px}.lg em{flex:none;font-style:normal;font-weight:800;font-size:14px;background:var(--ink);color:#fff;border-radius:9px;padding:6px 9px;font-variant-numeric:tabular-nums}.lg .lx{display:grid;line-height:1.25}.lg b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lg small{font-size:13px;color:var(--mut)}
+  .lt svg{transform:rotate(90deg);transition:transform .2s}#list.open .lt svg{transform:rotate(-90deg)}#list:not(.open)>button{display:none}#list>button{min-height:44px;font-size:15px;padding:6px 10px}
+
+  /* pastdan chiqadigan panellar */
+  #scrim{display:block;position:fixed;inset:0;z-index:11;background:rgba(12,16,26,.5);opacity:0;pointer-events:none;transition:opacity .28s}.panel #scrim{opacity:1;pointer-events:auto}
+  .grab{display:block;flex:none;width:40px;height:5px;border-radius:3px;background:#CDD3DB;margin:8px auto 0}
+  .drawer{top:auto;bottom:0;left:0!important;right:0!important;width:100%;padding-top:0;border-radius:22px 22px 0 0;overflow:hidden;transition:transform .32s cubic-bezier(.22,.9,.3,1),visibility .32s;will-change:transform}
+  #cat,#cart{transform:translateY(105%)}#cat{height:calc(100% - var(--sat) - 10px)}#cart{max-height:calc(100% - var(--sat) - 48px)}
+  .dh{padding:4px 8px 8px 18px}.dh h2{font-size:20px}#q{margin:0 16px;width:calc(100% - 32px);height:50px}#chips{padding:10px 16px}#chips button{height:42px;border-radius:21px;font-size:15px}#recWrap{padding:2px 16px 10px}.prod{padding:0 10px 0 16px}.sc{-webkit-overflow-scrolling:touch}
+  #catBar{flex:none;align-items:center;gap:12px;margin:10px 12px calc(10px + var(--sab));height:56px;padding:0 18px;border-radius:16px;background:var(--red);color:#fff;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}#catBar span:last-child{margin-left:auto}#catBar.has{display:flex}
+  .row{padding:12px 16px}.step button{width:46px;height:44px}.ft{padding:12px 16px calc(12px + var(--sab));gap:8px}#clear{min-height:44px;font-size:15px}
+
+  /* mahsulot kartasi: soni va savatga solish bitta qatorda */
+  #card{transform:translateY(105%);opacity:1;padding:0 16px calc(14px + var(--sab));max-height:62%;box-shadow:0 -8px 40px rgba(8,12,22,.35);transition:transform .32s cubic-bezier(.22,.9,.3,1),visibility .32s;will-change:transform}
+  #card .grab{margin-bottom:8px}#pcX{top:8px;right:8px}#card h2{margin-top:2px}
+  .pr2{flex-wrap:nowrap;gap:10px}#pcAdd .kb{display:none}#pcT{display:none}#pcAdd{order:2;flex:1;width:auto;padding:0 10px;font-size:16px}#pcM{display:inline;font-variant-numeric:tabular-nums;white-space:nowrap}#pcQ .step{border-radius:14px;height:54px}#pcQ .step button{height:54px}#pcQ .step span{min-width:38px}
+  #pcF button{min-height:44px}#pcD{margin-top:4px}#pcD summary{padding:12px 0}
+
+  /* kassa: bitta yaxlit panel */
+  #ck{padding:4px 0 var(--sab);gap:0;max-height:60%;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -8px 40px rgba(8,12,22,.28)}#ck.done{max-height:88%}
+  .pap,.stage{background:none;box-shadow:none;border-radius:0;padding:10px 16px}.pap header{margin-bottom:0}#rcL{min-height:0;max-height:22vh}.pap .sum{padding-top:8px!important}.stage{padding-bottom:14px}
+  .s-scan{border-top:1px solid var(--line)}#scanN{font-size:15px;color:var(--mut)}#fast{min-width:112px}.pays button{height:80px}#cashO button{height:56px}
+  #start small{font-size:13px}#enter{height:58px}
+}
+
+/* telefon yonboshlaganda: boshqaruv chetlarda, o'rta bo'sh */
+@media (max-height:520px) and (min-width:761px) and (pointer:coarse){
+  :root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+  #top{top:8px;left:calc(12px + var(--sl));right:calc(12px + var(--sr))}#toast{top:64px}
+  #joy{left:calc(18px + var(--sl));bottom:calc(14px + var(--sab));width:112px;height:112px}
+  #cartBtn{right:calc(14px + var(--sr));bottom:calc(14px + var(--sab));height:56px;padding-right:14px;font-size:16px}
+  #near{left:calc(146px + var(--sl));right:calc(214px + var(--sr));bottom:calc(14px + var(--sab))}.nb{padding:4px 6px 4px 4px}.nb .ng{display:flex;align-items:center;gap:8px}.nt b{-webkit-line-clamp:1}.nt small{display:none}
+  #act{bottom:calc(84px + var(--sab));height:48px}#list{left:calc(12px + var(--sl));top:64px;max-height:calc(100% - 200px);overflow:auto}
+  #start .side{width:54vw;padding:16px 24px 16px calc(24px + var(--sl));gap:10px}#start .lock,#start p{display:none}#start.load .lock{display:flex}#start h1{font-size:20px;margin:auto 0 0}#start small{font-size:13px}#heroes span{aspect-ratio:1.5;background-size:400% auto}#enter{height:48px;flex:none}
+  .drawer{width:min(400px,56vw)}.dh{padding:8px 8px 6px 16px}.ft{padding:8px 16px;gap:6px}.ft .btn,.ft .btn2{height:44px}#clear{padding:0 10px}#q{height:44px;flex:none}#chips{padding:8px 16px}.sum{font-size:20px}
+  #card{right:calc(12px + var(--sr));width:min(360px,48vw);padding:12px 16px;max-height:calc(100% - 16px)}#card h2{font-size:18px}.price{margin:4px 0 8px}.price b{font-size:28px}
+  #ck{min-width:320px;padding:8px calc(8px + var(--sr)) 8px 8px;gap:8px}.pap,.stage{padding:10px 14px}#rcL{min-height:30px}.pays button{height:64px}#scan{height:50px}
+}
+@media (max-width:760px){.pq .pa{width:40px;height:44px}}
