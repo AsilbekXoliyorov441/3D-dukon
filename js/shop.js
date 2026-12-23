@@ -187,7 +187,7 @@ export class Shop {
       this.scr.position.set(l.x + .3, 1.2, l.z + 1.52); this.scr.rotation.y = -Math.PI / 2 - .35; this.belt.position.set(l.x, .876, l.z - .62);
       const K = l.cashier; K.clear(); K.cust.set(G.p.x, 1.6, G.p.z); K.on = { beep: j => this.beep(j), gone: j => { G.unprop(j.m); this.hint(); } }; K.set('scan'); K.greet();
     }
-    const m = innerWidth < 760, k = m ? 1.25 : 1; if (self) G.fly2(new V3(l.x - .95 * k, 1.85, l.z + 1.75 * k), new V3(l.x + .02, .98, l.z), 1.1, m ? 58 : 44); else G.fly2(new V3(l.x - 1.75 * k, 2.0, l.z + (m ? -.75 : -.55)), new V3(l.x + .3, 1.02, l.z + .5), 1.2, m ? 60 : 48);
+    const m = innerWidth < 760, k = m ? 1.25 : 1; if (self) G.fly2(new V3(l.x - .95 * k, 1.85, l.z + 1.75 * k), new V3(l.x + .02, .98, l.z), 1.1, m ? 58 : 44); else if (m && innerHeight > innerWidth) G.fly2(new V3(l.x - .42, 2.08, l.z - 1.5), new V3(l.x + .17, 1.24, l.z + .55), 1.2, 60); /* tik telefon: lenta tomondan, xaridor skanerni toʻsmaydi */ else G.fly2(new V3(l.x - 1.75 * k, 2.0, l.z + (m ? -.75 : -.55)), new V3(l.x + .3, 1.02, l.z + .5), 1.2, m ? 60 : 48);
     this.offset(true); document.body.classList.add('till'); document.body.classList.toggle('self', self); this.stage('scan'); $('#rcL').textContent = ''; $('#rcHead').textContent = self ? 'Oʻz-oʻziga xizmat' : `${l.i + 1}-kassa`; this.receipt(); this.display('Xush kelibsiz!', '0'); this.hint(); $('#toast').classList.remove('on');
   }
   stage(k) { // skaner -> toʻlov -> chek
