@@ -1,6 +1,7 @@
 // Bo'limlarning ichki tartibi: guruhlar, joylashuv, birlik narxi va qidiruv.
 // Rastalar, katalog, xarita va karta shu bitta manbadan o'qiydi. Yangi mahsulot qo'shilsa, id sini shu yerdagi guruhga yozing.
-import { P, BY, DEPTS, uz } from './catalog.js';
+import { P, BY, DEPTS, RECIPES, uz } from './catalog.js';
+import { RU } from './i18n.js';
 // guruh: [id, nomi, mahsulotlar, qidiruv uchun qo'shimcha so'zlar (ruscha va so'zlashuvdagi nomlar)]
 const G = {
   ichimlik: [
@@ -114,8 +115,9 @@ export const off = p => p.old ? Math.round((1 - p.price / p.old) * 100) : 0;
 // ---- qidiruv: lotin, kirill, ruscha nom va bitta harf xatosi ----
 const CYR = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'yo', ж: 'j', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sh', ъ: '', ы: 'i', ь: '', э: 'e', ю: 'yu', я: 'ya', ў: 'o', ғ: 'g', қ: 'q', ҳ: 'h' };
 export const norm = s => s.toLowerCase().replace(/[ʻʼ'‘’`]/g, '').replace(/[а-яёўғқҳ]/g, c => CYR[c] ?? c).replace(/x/g, 'h').replace(/(\d),(\d)/g, '$1.$2');
+if (RU) RU.apply(P, DEPTS, GROUPS, RECIPES, SORTS); // nomlar ruschaga, oʻzbekchasi qidiruvda qoladi
 const words = s => norm(s).split(/[^a-z0-9.]+/).filter(Boolean);
-const IDX = P.map(p => ({ p, f: [[3, words(p.name)], [2, words(`${p.brand} ${p.art} ${p.sub} ${p.size}`)], [1, words(`${GROUPS[p.g].t} ${DEPTS[p.cat].t} ${GROUPS[p.g].words}`)]] }));
+const IDX = P.map(p => ({ p, f: [[3, words(`${p.name} ${p.uz || ''}`)], [2, words(`${p.brand} ${p.art} ${p.sub} ${p.size}`)], [1, words(`${GROUPS[p.g].t} ${GROUPS[p.g].uz || ''} ${DEPTS[p.cat].t} ${DEPTS[p.cat].uz || ''} ${GROUPS[p.g].words}`)]] }));
 function near1(a, b) { // ko'pi bilan bitta harf farqi (tushib qolgan, ortiqcha, almashgan yoki o'rni almashgan)
   if (Math.abs(a.length - b.length) > 1) return false; let i = 0; while (i < a.length && a[i] === b[i]) i++;
   return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));

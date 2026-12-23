@@ -3,6 +3,7 @@ import { DEPTS, BY, fmt } from './catalog.js';
 import { GROUPS } from './groups.js';
 import { chunks, cols, lanes, kiosks, secs } from './game.js';
 import { S } from './store.js';
+import { tr } from './i18n.js';
 import { el, thumb, svg } from './shop.js';
 const $ = s => document.querySelector(s);
 // bo'lim yozuvlari: [bo'lim, x, z, burilish]
@@ -38,7 +39,7 @@ export class Plan {
   title(s) { return s.g ? `${GROUPS[s.g].t}: ${DEPTS[s.c.cat].t}` : 'Aksiya peshtaxtasi'; }
   paint(x) {
     const k = this.k; base(x, k); x.strokeStyle = '#fff'; x.lineWidth = 3; for (const s of secs) { const [a, b, c, d] = rect(s); x.strokeRect((a + S.X) * k, (b + S.Z) * k, (c - a) * k, (d - b) * k); }
-    x.textAlign = 'center'; x.textBaseline = 'middle'; const put = (t, X, Z, rot, f, col) => { x.save(); x.translate((X + S.X) * k, (Z + S.Z) * k); if (rot) x.rotate(-Math.PI / 2); x.font = f; x.fillStyle = col; x.fillText(t, 0, 0); x.restore(); };
+    x.textAlign = 'center'; x.textBaseline = 'middle'; const put = (t, X, Z, rot, f, col) => { x.save(); x.translate((X + S.X) * k, (Z + S.Z) * k); if (rot) x.rotate(-Math.PI / 2); x.font = f; x.fillStyle = col; x.fillText(tr(String(t)), 0, 0); x.restore(); };
     for (const [d, X, Z, r] of LABELS) put(DEPTS[d].t, X, Z, r, '700 29px Onest, sans-serif', '#1D2433'); put('Kassalar', -9.35, 9.4, 0, '700 29px Onest, sans-serif', '#1D2433'); put('Oʻzingiz skanerlang', -.45, 9.6, 0, '700 27px Onest, sans-serif', '#1D2433'); put('Kirish', 9, 13.3, 0, '700 29px Onest, sans-serif', '#B0162F');
     [-14.6, -10.8, -7.2, -3.6, .2].forEach((X, i) => { x.beginPath(); x.arc((X + S.X) * k, (2.9 + S.Z) * k, 25, 0, 7); x.fillStyle = '#D4213D'; x.fill(); put(i + 1, X, 2.95, 0, '800 30px Onest, sans-serif', '#fff'); });
   }

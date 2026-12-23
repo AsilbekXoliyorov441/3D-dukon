@@ -245,6 +245,7 @@ export function layout(A, SG) { // SG: belgilar atlasi
     kiosks.push({ i, x, z, stand: { x: x, z: z + .78 }, entry: { x: x, z: z + 1.0 }, exit: { x: x, z: z + 1.3 }, scan: { x: x - .28, z: z + .03 }, bagAt: { x: x + .27, z } });
   }
   { env.box(-.45, 0, 7.0, 4.0, .5, .06, STEEL, {}, .9); addCol(-2.45, 6.97, 1.55, 7.03, .5); }
+  addCol(13.8, 1.9, 14.6, 2.5, 1); blob(13.82, 1.92, 14.58, 2.48, .3, .55); // tarozi (js/scale.js)
   // --- aravachalar turadigan joy
   addCol(13.4, 7.4, 14.6, 12.3, 1);
   for (const X of [13.32, 14.68]) env.box(X, .55, 9.8, .04, .05, 4.8, STEEL, {}, .9), [7.5, 9.8, 12.1].forEach(z => env.box(X, 0, z, .04, .58, .04, STEEL, {}, .9));

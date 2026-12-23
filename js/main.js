@@ -9,6 +9,7 @@ import { Photos } from './photo.js';
 import { minimap, Plan } from './plan.js';
 import { S } from './store.js';
 import { mob } from './touch.js';
+import { extras } from './extras.js';
 const $ = s => document.querySelector(s), start = $('#start'), touch = matchMedia('(pointer:coarse)').matches, LD = window.LD;
 const prog = k => LD.set(k), wait = () => new Promise(r => setTimeout(r));
 const fail = t => LD.fail(t);
@@ -29,7 +30,7 @@ async function boot() {
     if (view.level === 1) { if (ms > 26) { view.setLevel(0); view.scale = .8; } else if (ms > 13) view.scale = .85; else if (ms < 9 && !small) { view.setLevel(2); await wait(); bench(2); ms = bench(4); if (ms > 13) view.setLevel(1); } } if (pick !== 'a') { view.auto = false; view.setLevel(+pick); } view._w = 0; view.resize(); game.p.x = P.x; game.p.z = P.z; game.p.yaw = Math.PI; game.c.yaw = Math.PI; view.maxLevel = view.level; view.bench = ms; }
   // boshlang'ich ekran: qahramon kameraga qarab turadi
   const menu = () => { game.mode = 'menu'; game.p.x = 9; game.p.z = 6.6; game.p.yaw = .02; game.cartHeld = true; }; menu(); const hb = $('#heroes'); HEROES.forEach(([n, t], i) => { const b = document.createElement('button'), s = document.createElement('span'); s.style.backgroundPosition = `${i * 100 / 3}% 0`; b.append(s, t); b.onclick = () => { game.setHero(n); store.set('hero', n); hb.querySelectorAll('button').forEach(e => e.setAttribute('aria-pressed', e === b)); }; b.setAttribute('aria-pressed', n === game.heroName); hb.append(b); });
-  const D = { game, view, shop, sound, manual: false }; window.RASTA = D; controls(D); const mapDraw = minimap(D); D.plan = new Plan(game, shop);
+  const D = { game, view, shop, sound, manual: false }; window.RASTA = D; controls(D); const mapDraw = minimap(D); D.plan = new Plan(game, shop); extras(D);
   D.ms = (performance.now() / 1000).toFixed(1).replace('.', ','); start.className = 'ready'; LD.open(); view.resize(); $('#enter').onclick = () => { sound.start(); sound.ui(); start.classList.add('go'); setTimeout(() => start.hidden = true, 420); document.body.classList.add('play'); game.p.x = 9; game.p.z = 10.2; game.p.yaw = Math.PI; const c = game.c; c.yaw = Math.PI; c.tx = 9; c.tz = 10.2; if (mob.matches) { c.dist = 3.7; c.pitch = .25; } c.d = c.dist; game.mode = 'walk'; view.cam.fov = 58; view.cam.updateProjectionMatrix(); try { window.focus(); } catch (e) {} setTimeout(() => $('#hint').classList.add('off'), 26000); };
   game.on.step = v => sound.step(v); game.on.beepFar = (x, z) => { const d = Math.hypot(x - game.p.x, z - game.p.z); if (d < 14) sound.beepFar(1 - d / 14); };
   let last = performance.now(), n = 0, ui = 0; const small2 = $('#perf'); D.step = dt => { game.update(dt); shop.tick(dt); view.draw(); };
@@ -40,7 +41,7 @@ async function boot() {
   if (window.claude && claude.use) claude.use('downloads').then(d => { shop.dl = d; if (!d) $('#save').hidden = true; }).catch(() => {});
 }
 function act(D) { // kassa yonidagi taklif
-  const { game, shop } = D, b = $('#act'); let l = null; if (game.mode === 'walk' && !game.inspect && shop.items.size && !game.route) l = shop.nearTill(); D.till = l; b.hidden = !l; if (l && b.dataset.k !== '' + l[1]) { b.dataset.k = '' + l[1]; b.innerHTML = (l[1] ? 'Oʻzim skanerlayman' : 'Kassaga qoʻyish') + ' <kbd>E</kbd>'; }
+  const { game, shop } = D, b = $('#act'); let l = null; if (game.mode === 'walk' && !game.inspect && shop.items.size && !game.route) l = shop.nearTill(); D.till = l; const sc = !l && game.mode === 'walk' && !game.inspect && !game.route && D.scale.near(); D.weigh = sc; b.hidden = !l && !sc; if (sc && b.dataset.k !== 'sc') { b.dataset.k = 'sc'; b.innerHTML = 'Tarozida tortish <kbd>E</kbd>'; } if (l && b.dataset.k !== '' + l[1]) { b.dataset.k = '' + l[1]; b.innerHTML = (l[1] ? 'Oʻzim skanerlayman' : 'Kassaga qoʻyish') + ' <kbd>E</kbd>'; }
 }
 function controls(D) {
   const { game, view, shop, sound } = D, cv = $('#c'), K = game.keys, setK = (c, v) => { game.keys[c] = v; };
@@ -51,10 +52,10 @@ function controls(D) {
     if (shop.T) { if (c === 'Space' && shop.T.self) { e.preventDefault(); shop.manual(); } if (c === 'Escape') shop.cancelTill(); return; }
     if (game.inspect) { if (c === 'Escape') shop.closeCard(); if (c === 'KeyE' || (c === 'Enter' && e.target.tagName !== 'BUTTON')) $('#pcAdd').click(); return; }
     if (c === 'Escape') { shop.close(); $('#set').hidden = true; return; } if (c === 'KeyF') { e.preventDefault(); shop.open('#cat'); return; } if (c === 'KeyC' || c === 'Tab' && !shop.isOpen) { if (c === 'KeyC') shop.open('#cart'); else return; }
-    if (c === 'KeyM') return D.plan.toggle(); if (shop.isOpen) return; if (c === 'KeyV') toggle(); if (c === 'KeyE') { if (D.till) return shop.startTill(...D.till); const s = game.aim(); if (s) { shop.add(s.p, s.p.kg ? .5 : 1, s); shop.toast(`${s.p.name} savatga solindi`); } else shop.toast('Yaqinroq keling: rasta uzoqda'); } setK(c, true); shop.dropBusy();
+    if (c === 'KeyM') return D.plan.toggle(); if (shop.isOpen) return; if (c === 'KeyV') toggle(); if (c === 'KeyE') { if (D.till) return shop.startTill(...D.till); if (D.weigh) return D.scale.open(); const s = game.aim(); if (s) { shop.add(s.p, s.p.kg ? .5 : 1, s); shop.toast(`${s.p.name} savatga solindi`); } else shop.toast('Yaqinroq keling: rasta uzoqda'); } setK(c, true); shop.dropBusy();
   });
   addEventListener('keyup', e => setK(e.code, false)); addEventListener('blur', () => { game.keys = {}; });
-  const toggle = () => { game.c.fp = !game.c.fp; if (!game.c.fp) game.c.pitch = .2; else game.c.pitch = .1; game.c.d = .8; sound.ui(); shop.toast(game.c.fp ? 'Oʻz koʻzingiz bilan' : 'Orqadan koʻrinish'); }; $('#bView').onclick = toggle; $('#act').onclick = () => D.till && shop.startTill(...D.till);
+  const toggle = () => { game.c.fp = !game.c.fp; if (!game.c.fp) game.c.pitch = .2; else game.c.pitch = .1; game.c.d = .8; sound.ui(); shop.toast(game.c.fp ? 'Oʻz koʻzingiz bilan' : 'Orqadan koʻrinish'); }; $('#bView').onclick = toggle; $('#act').onclick = () => D.till ? shop.startTill(...D.till) : D.weigh && D.scale.open();
   const snd = () => { $('#bSnd').innerHTML = svg(sound.on ? 'snd' : 'mute'); $('#sndRow span').textContent = sound.on ? 'yoqilgan' : 'oʻchirilgan'; }; snd(); $('#sndRow').onclick = $('#bSnd').onclick = () => { sound.set(!sound.on); store.set('snd', sound.on); snd(); };
   $('#bSet').onclick = () => { const s = $('#set'); s.hidden = !s.hidden; $('#bSet').setAttribute('aria-expanded', !s.hidden); }; const qb = [...document.querySelectorAll('#qual button')], qs = () => { const v = view.auto ? 'a' : String(view.level); qb.forEach(b => b.setAttribute('aria-pressed', b.dataset.q === v)); }; qs(); qb.forEach(b => b.onclick = () => { const q = b.dataset.q; store.set('q', q); view.auto = q === 'a'; view.scale = 1; view._w = 0; if (q !== 'a') view.setLevel(+q); else view.setLevel(view.maxLevel); qs(); });
   // sichqoncha / barmoq
@@ -68,7 +69,7 @@ function controls(D) {
   const up = e => { const lp = ptrs.get(e.pointerId); if (!ptrs.delete(e.pointerId)) return; if (!lp[2] || e.timeStamp - lp[2] > 70) game.c.vx = game.c.vy = 0; pinch = 0; game.dragging = false; cv.style.cursor = ''; if (game.inspect) { game.inspect.drag = false; if (moved < 6) shop.closeCard(); return; } if (moved < 7 && performance.now() - downT < 450 && e.type === 'pointerup') tap(...rel(e)); }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', () => { game.ptr = null; });
   cv.addEventListener('wheel', e => { e.preventDefault(); if (game.mode === 'walk' && !game.inspect) { const c = game.c; c.dist = clamp(c.dist + Math.sign(e.deltaY) * .3, 1.5, 5); if (c.fp && e.deltaY > 0) toggle(); } }, { passive: false }); cv.addEventListener('contextmenu', e => e.preventDefault());
   const tap = (x, y) => {
-    if (game.mode !== 'walk') return; const { slot, ray } = game.pickAt(x, y), fy = ray.direction.y < -.02 ? -ray.origin.y / ray.direction.y : 1e9, who = game.personAt(ray.origin, ray.direction, Math.min(9, slot ? slot.hitT : 9)); if (who) return shop.say(who); shop.dropBusy();
+    if (game.mode !== 'walk') return; const { slot, ray } = game.pickAt(x, y), fy = ray.direction.y < -.02 ? -ray.origin.y / ray.direction.y : 1e9, who = game.personAt(ray.origin, ray.direction, Math.min(9, slot ? slot.hitT : 9)); if (who) return shop.say(who); shop.dropBusy(); if (!D.race.on && D.scale.hit(ray) < Math.min(14, slot ? slot.hitT : 14)) return D.scale.near() ? D.scale.open() : D.scale.go();
     if (slot && slot.hitT < fy + .3) { if (game.slotDist(slot) < 2.4) return shop.openCard(slot); const c = slot.chunk, x = (slot.min[0] + slot.max[0]) / 2, z = (slot.min[2] + slot.max[2]) / 2; let l = { x: x + c.sn * (c.front * .3 + .95), z: z + c.cs * (c.front * .3 + .95), nx: c.sn, nz: c.cs }; if (c.cat === 'meva') { const f = z > c.z ? 1 : -1; l = { x, z: c.z + f * 1.55, nx: 0, nz: f }; } game.guide = null; game.goTo(l.x, l.z, { face: Math.atan2(-l.nx, -l.nz), end: () => setTimeout(() => { if (game.mode === 'walk' && !game.inspect && !shop.isOpen && slot.left && game.slotDist(slot) < 2.6) shop.openCard(slot); }, 350) }); return; }
     if (fy < 26) { const X = ray.origin.x + ray.direction.x * fy, Z = ray.origin.z + ray.direction.z * fy; if (Math.abs(X) < S.X - .4 && Math.abs(Z) < S.Z - .5) { game.guide = null; game.goTo(X, Z); } }
   };
