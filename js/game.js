@@ -30,7 +30,7 @@ export class Game {
   }
   emit(k, ...a) { this.on[k] && this.on[k](...a); }
   // ---------- qurish (bosqichma-bosqich, progress bilan) ----------
-  async build(tex, SG, tick) {
+  async build(tex, SG, tick, o = {}) {
     const v = this.view, s = this.scene; this.tex = tex;
     v.mat('A', { map: tex.atlas, vertexColors: true }, {}, s => v.gloss(s));
     const tile = canvasTex(512, 512, (x, w, h) => { x.fillStyle = '#C9C6C0'; x.fillRect(0, 0, w, h); for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { x.fillStyle = ['#D2CFC9', '#CAC7C0', '#CECBC5', '#D4D1CC'][i * 2 + j]; x.fillRect(i * 256 + 2, j * 256 + 2, 252, 252); } noise(x, w, h, 9000, .035); x.strokeStyle = 'rgba(120,112,100,.10)'; for (let i = 0; i < 26; i++) { x.beginPath(); let a = Math.random() * w, b = Math.random() * h; x.moveTo(a, b); for (let k = 0; k < 6; k++) { a += (Math.random() - .5) * 70; b += (Math.random() - .3) * 50; x.lineTo(a, b); } x.stroke(); } x.fillStyle = '#A8A49C'; x.fillRect(0, 0, w, 2); x.fillRect(0, 256, w, 2); x.fillRect(0, 0, 2, h); x.fillRect(256, 0, 2, h); }, { wrap: THREE.RepeatWrapping });
@@ -47,10 +47,9 @@ export class Game {
     this.glassMat = new THREE.MeshStandardMaterial({ color: '#DCEBF2', transparent: true, opacity: .13, roughness: .04, metalness: .1, envMapIntensity: 1.6, depthWrite: false, side: THREE.DoubleSide }); const gl = add(L.glass, null, [0], this.glassMat); gl.renderOrder = 5;
     { const d = L.decal, g = new Geo(8, 12); const X = DOOR.x, Z = DOOR.z - 4; g.quad([X - 1.1, .008, Z], [X + 1.1, .008, Z], [X + 1.1, .008, Z - 2.2], [X - 1.1, .008, Z - 2.2], '#ffffff', d); const m = add(g, null, [0], new THREE.MeshBasicMaterial({ map: tex.signs, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, color: '#E8E8E8' })); m.renderOrder = 2; }
     this.outside(tex); this.doors(L);
-    // rasta bo'laklari
-    for (let i = 0; i < chunks.length; i++) {
-      const c = chunks[i]; buildChunk(c); c.mn = null; c.mf = this.chunkMesh(c, c.far); c.mf.layers.enable(1); c.ctr = new V3(...c.world(0, c.front / 2)); c.cx = c.world(0, c.front / 2)[0]; c.cz = c.world(0, c.front / 2)[1]; c.isNear = false; if (i % 12 === 11) await tick(.12 + .6 * i / chunks.length);
-    }
+    // rasta bo'laklari: telefonda avval kirish ekranida koʻrinadiganlari, qolgani more() bilan fonda
+    for (const c of chunks) { [c.cx, c.cz] = c.world(0, c.front / 2); c.ctr = new V3(c.cx, 0, c.cz); c.mn = c.mf = null; c.isNear = false; }
+    this.todo = [...chunks].sort((a, b) => Math.hypot(b.cx - 13.7, b.cz - 5) - Math.hypot(a.cx - 13.7, a.cz - 5)); const keep = o.lazy ? chunks.length - 34 : 0; for (let i = 0; this.todo.length > keep; i++) { this.far(this.todo.pop()); if (i % 12 === 11) await tick(.12 + .6 * i / (chunks.length - keep)); }
     this.nav = new Nav(cols, S.X, S.Z); this.cartNav = this.nav;
     // aravachalar
     this.cartGeo = cartGeometry(); { const g = new Geo(20000, 40000); for (const x of [19.7, 20.3]) for (let i = 0; i < 9; i++) g.stamp(this.cartGeo, x, 0, 12.75 + i * .24, 0, 1, .95); for (let i = 0; i < 9; i++) g.stamp(this.cartGeo, 20, 0, 15.2 + i * .24, 0, 1, .95); add(g, 'A', [0, 1]); }
@@ -66,21 +65,29 @@ export class Game {
     this.dim = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.MeshBasicMaterial({ color: '#0C1018', transparent: true, opacity: 0, depthTest: false, depthWrite: false, toneMapped: false })); this.dim.renderOrder = 20; this.dim.visible = false; this.dim.frustumCulled = false; s.add(this.dim); v.mat('I', { map: tex.atlas, vertexColors: true, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }, {}, s => v.gloss(s)); this.insp = new THREE.Mesh(new THREE.BufferGeometry, null); v.use(this.insp, 'I'); this.insp.renderOrder = 21; this.insp.visible = false; this.insp.onBeforeRender = r => r.clearDepth(); this.insp.frustumCulled = false; s.add(this.insp); this.card = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false, toneMapped: false })); this.card.renderOrder = 22; this.card.visible = false; this.card.frustumCulled = false; s.add(this.card); this.hd = new Map; this.inspG = new THREE.Group;
     await tick(.75);
     // odamlar
-    this.peopleTex = tex.people; for (const n in tex.people) v.mat('p_' + n, { map: tex.people[n], alphaTest: .45, side: THREE.DoubleSide }, { roughness: .78, envMapIntensity: .75 });
-    this.heroes = {}; for (const [n] of HEROES) { const h = new Person(n); v.use(h.mesh, 'p_' + n); h.mesh.layers.enable(1); h.g.visible = false; s.add(h.g); h.blob = this.blob(.62, .62); h.blob.visible = false; this.heroes[n] = h; }
-    this.setHero(HEROES[0][0]);
-    const ST = lanes.map((l, i) => [i % 2 ? 'male_adult_06' : 'female_adult_01', l]); ST.forEach(([n, l]) => { const m = this.person(n); m.g.position.set(l.staff.x, 0, l.staff.z); m.g.rotation.y = -Math.PI / 2; m.role = 'kassa'; m.play('idle'); m.w = 1; l.cashier = new Cashier(this, m, l); this.staff.push(m); });
-    const chef = this.person('chef_female_01'); chef.role = 'non'; chef.g.position.set(18.8, 0, -16.75); chef.play('work'); this.staff.push(chef); const gd = this.person('security_male_01'); gd.role = 'posbon'; gd.g.position.set(DOOR.x + 3.1, 0, DOOR.z - 1.6); gd.g.rotation.y = -2.2; gd.play('look'); this.staff.push(gd);
-    const NP = ['male_adult_02', 'female_adult_09', 'male_adult_14', 'female_adult_14', 'male_adult_11', 'female_adult_02', 'male_adult_07', 'female_adult_06', 'male_adult_08', 'female_adult_05', 'female_adult_14', 'male_adult_02', 'female_adult_09', 'male_adult_11']; NP.forEach((n, i) => this.npcs.push(new Npc(this, n, i)));
+    this.heroes = {}; for (const n in tex.people) { this.skin(n, tex.people[n]); this.addHero(n); this.setHero(n); }
     await tick(.8);
   }
+  skin(n, t) { const v = this.view; if (!v.mats['p_' + n]) v.mat('p_' + n, { map: t, alphaTest: .45, side: THREE.DoubleSide }, { roughness: .78, envMapIntensity: .75 }); }
+  addHero(n) { const h = new Person(n); this.view.use(h.mesh, 'p_' + n); h.mesh.layers.enable(1); h.g.visible = false; this.scene.add(h.g); h.blob = this.blob(.62, .62); h.blob.visible = false; this.heroes[n] = h; }
+  async crowd(get, clips) { // kassirlar, xodimlar va xaridorlar doʻkon ochilgach bittadan keladi
+    const load = async n => { this.skin(n, await get(n)); await new Promise(r => setTimeout(r, 30)); }, extra = clips().catch(() => {}), P0 = Promise.all(['female_adult_01', 'male_adult_06'].map(load)); await P0;
+    lanes.forEach((l, i) => { const m = this.person(i % 2 ? 'male_adult_06' : 'female_adult_01'); m.g.position.set(l.staff.x, 0, l.staff.z); m.g.rotation.y = -Math.PI / 2; m.role = 'kassa'; m.play('idle'); m.w = 1; l.cashier = new Cashier(this, m, l); this.staff.push(m); }); this.emit('till');
+    const NP = ['male_adult_02', 'female_adult_09', 'male_adult_14', 'female_adult_14', 'male_adult_11', 'female_adult_02', 'male_adult_07', 'female_adult_06', 'male_adult_08', 'female_adult_05', 'female_adult_14', 'male_adult_02', 'female_adult_09', 'male_adult_11'];
+    for (const n of ['security_male_01', 'chef_female_01', ...NP]) try {
+      await load(n); if (n[0] === 's') { const m = this.person(n); m.role = 'posbon'; m.g.position.set(DOOR.x + 3.1, 0, DOOR.z - 1.6); m.g.rotation.y = -2.2; m.play('look'); this.staff.push(m); } else if (n[0] === 'c') { await extra; const m = this.person(n); m.role = 'non'; m.g.position.set(18.8, 0, -16.75); m.play('work'); this.staff.push(m); }
+      else { this.npcs.push(new Npc(this, n, this.npcs.length)); this.npcs.at(-1).sync(); }
+    } catch (e) { console.warn('Odam yuklanmadi:', n, e.message); }
+  }
+  far(c) { if (c.mf) return; buildChunk(c); c.mf = this.chunkMesh(c, c.far); c.mf.layers.enable(1); }
+  more(ms) { const t = performance.now(); while (this.todo.length && performance.now() - t < ms) this.far(this.todo.pop()); }
   chunkMesh(c, g) { const m = this.view.use(new THREE.Mesh(g), 'A'); m.position.set(c.x, 0, c.z); m.rotation.y = c.yaw; this.still(m); m.layers.set(0); this.scene.add(m); return m; }
-  near(c) { if (c.mn) return; c.mn = this.chunkMesh(c, buildNear(c, Q[this.view.level].rows)); c.mn.visible = false; }
+  near(c) { if (c.mn) return; this.far(c); c.mn = this.chunkMesh(c, buildNear(c, Q[this.view.level].rows)); c.mn.visible = false; }
   warm(x, z, r = 7) { for (const c of chunks) if (Math.hypot(c.cx - x, c.cz - z) < r) this.near(c); } // shu nuqta atrofini oldindan yigʻish
   still(m) { m.updateMatrix(); m.matrixAutoUpdate = false; }
   blob(w, d) { const b = new THREE.Mesh(this.blobG, this.blobM); b.scale.set(w, 1, d); b.position.y = .006; b.renderOrder = 2; this.scene.add(b); return b; }
   person(n) { const m = new Person(n); this.view.use(m.mesh, 'p_' + n); m.mesh.layers.enable(1); this.scene.add(m.g); const b = this.blob(.62, .62); b.position.y = 0; this.scene.remove(b); b.position.set(0, .006, 0); m.g.add(b); return m; }
-  setHero(n) { if (this.hero) { this.hero.g.visible = false; this.hero.blob.visible = false; } this.hero = this.heroes[n]; this.heroName = n; this.hero.g.visible = true; this.hero.blob.visible = true; for (const q of this.npcs) q.sync(); }
+  setHero(n) { this.wantHero = n; if (!this.heroes[n]) { this.getPerson && this.getPerson(n).then(t => { this.skin(n, t); if (!this.heroes[n]) this.addHero(n); if (this.wantHero === n) this.setHero(n); }).catch(() => {}); return; } if (this.hero) { this.hero.g.visible = false; this.hero.blob.visible = false; } this.hero = this.heroes[n]; this.heroName = n; this.hero.g.visible = true; this.hero.blob.visible = true; for (const q of this.npcs) q.sync(); }
   outside() {
     const s = this.scene, t = canvasTex(2048, 512, (x, w, h) => {
       const g = x.createLinearGradient(0, 0, 0, h * .72); g.addColorStop(0, '#7FB4E0'); g.addColorStop(.7, '#CFE4F0'); g.addColorStop(1, '#F1EBDD'); x.fillStyle = g; x.fillRect(0, 0, w, h);
@@ -215,7 +222,7 @@ export class Game {
     for (const [k, m] of this.inCart) if (!seen.has(k)) { this.bags.free(m); this.inCart.delete(k); }
     const o = this.cart.geometry; this.cart.geometry = g.build(); o.dispose();
   }
-  lod() { const cam = this.view.cam.position, N = Q[this.view.level].near; let want = null, wd = N + 2.5; for (const c of chunks) { const d = Math.hypot(c.cx - cam.x, c.cz - cam.z) - 1.1; if (!c.mn) { if (d < wd) { wd = d; want = c; } continue; } const n = c.isNear ? d < N + .8 : d < N; if (n !== c.isNear) { c.isNear = n; c.mn.visible = n; if (n) c.mf.layers.disable(0); else c.mf.layers.enable(0); } } if (want && this.mode !== 'menu') this.near(want); } // bir kadrda koʻpi bilan bitta boʻlak yigʻiladi
+  lod() { const cam = this.view.cam.position, N = Q[this.view.level].near; let want = null, wd = N + 2.5; for (const c of chunks) { const d = Math.hypot(c.cx - cam.x, c.cz - cam.z) - 1.1; if (!c.mn) { if (d < wd) { wd = d; want = c; } continue; } if (!c.mf) continue; const n = c.isNear ? d < N + .8 : d < N; if (n !== c.isNear) { c.isNear = n; c.mn.visible = n; if (n) c.mf.layers.disable(0); else c.mf.layers.enable(0); } } if (want && this.mode !== 'menu') this.near(want); } // bir kadrda koʻpi bilan bitta boʻlak yigʻiladi
   hoverTick(dt) {
     if ((this.hT = (this.hT || 0) + dt) < .05) return; this.hT = 0; let s = null; if (this.mode === 'walk' && !this.inspect && this.ptr && !this.dragging) { ray.setFromCamera(t3.set(this.ptr.x, this.ptr.y, 0), this.view.cam); s = this.slotAt(ray.ray.origin, ray.ray.direction, 7); }
     if (!s && this.guide && this.mode === 'walk' && !this.inspect) { let b = 1e9; for (const c of chunks) for (const q of c.slots) if (q.left && q.p.id === this.guide) { const d = this.slotDist(q); if (d < 2.6 && d + Math.abs(q.min[1] - 1.1) * .3 < b) { b = d + Math.abs(q.min[1] - 1.1) * .3; s = q; } } } if (s !== this.hover) { this.hover = s; if (s && s.p.foto && !this.own(s.p)) this.hdTex(s.p); this.emit('hover', s); }
@@ -256,7 +263,7 @@ export function cartGeometry() { // aravacha: tutqichi (0,1.03,0), savati olding
 class Npc {
   constructor(G, name, i) { this.G = G; this.name = name; this.i = i; this.rank = i; this.m = G.person(name); this.m.g.visible = false; this.r = Math.random; const s = spots[(i * 13 + 5) % spots.length]; this.x = s.x; this.z = s.z; this.yaw = Math.atan2(-s.nx, -s.nz); this.sp = 0; this.st = 'look'; this.t = Math.random() * 6; this.left = 2 + Math.random() * 5 | 0; this.path = null; this.acc = 0; this.bias = 1.05 + Math.random() * .3; if (i % 3 !== 1) { const g = new Geo(6000, 9000); g.stamp(G.cartGeo, 0, 0, 0); let x = -.18, z = .24; for (let k = 0; k < 9; k++) { const p = P[(i * 31 + k * 17) % P.length]; if (p.loose) continue; g.stamp(product(p, 0), x + p.w / 2, .47 + (k > 5 ? .1 : 0), z + p.d / 2, (k % 3 - 1) * .1); x += p.w + .01; if (x > .12) { x = -.18; z += .17; } } this.cart = G.view.use(new THREE.Mesh(g.build()), 'A'); this.cart.layers.enable(1); this.cart.visible = false; G.scene.add(this.cart); } }
   sync() { let r = 0; for (const n of this.G.npcs) { if (n === this) break; if (n.name !== this.G.heroName) r++; } this.rank = r; }
-  next() { const G = this.G; if (this.left-- > 0) { const s = spots[Math.random() * spots.length | 0]; this.goal = s; this.path = G.nav.path(this.x, this.z, s.x, s.z); this.st = 'walk'; } else { const l = lanes.filter(l => !l.busy); const L = l[Math.random() * l.length | 0]; if (!L) { this.left = 1; return; } L.busy = this; this.lane = L; this.goal = { x: L.stand.x, z: L.stand.z, nx: -1, nz: 0 }; this.path = G.nav.path(this.x, this.z, L.stand.x, L.stand.z); this.st = 'walk'; } this.k = 1; if (!this.path) { this.st = 'look'; this.t = 1; } }
+  next() { const G = this.G; if (this.left-- > 0) { const s = spots[Math.random() * spots.length | 0]; this.goal = s; this.path = G.nav.path(this.x, this.z, s.x, s.z); this.st = 'walk'; } else { const l = lanes.filter(l => !l.busy && l.cashier); const L = l[Math.random() * l.length | 0]; if (!L) { this.left = 1; return; } L.busy = this; this.lane = L; this.goal = { x: L.stand.x, z: L.stand.z, nx: -1, nz: 0 }; this.path = G.nav.path(this.x, this.z, L.stand.x, L.stand.z); this.st = 'walk'; } this.k = 1; if (!this.path) { this.st = 'look'; this.t = 1; } }
   update(dt, tick, cam) {
     const G = this.G; let v = 0; this.block = Math.max(0, (this.block || 0) - dt * .3);
     if (this.st === 'walk' || this.st === 'out' || this.st === 'in') {

@@ -1,5 +1,5 @@
 // Internetsiz ochilish. Dastur, sahifa va rasmlar avval tarmoqdan olinadi (eskirib qolmaydi), tarmoq bo'lmasa saqlangani ishlaydi.
-const C = 'rasta-1', KEEP = /\/(vendor|assets\/hd)\/|\.woff2$/; // kam o'zgaradigan fayllar: darhol saqlangani, fonda yangilanadi
+const C = 'rasta-1', KEEP = /\/(vendor|assets\/hd|assets\/people)\/|\/assets\/p_|\.woff2$/; // kam o'zgaradigan fayllar: darhol saqlangani, fonda yangilanadi
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('rasta-') && x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

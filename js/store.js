@@ -292,7 +292,7 @@ export function buildChunk(c) {
     s.list.forEach((e, i) => { const far = loose ? (e.k === 0 && s.p.shape !== 'melon' ? (i % 2 === 0) : true) : !e.r; s.rF[i] = far ? F.stamp(e.v ? product(s.p, 1, e.v) : t1, e.x, e.y, e.z, loose ? e.yaw : 0, e.sc || 1, sh1(s, e, i), e.tilt || 0) : null; });
     if (!loose && !s.rF.some(Boolean)) { const e = s.list[n - 1]; s.rF[n - 1] = F.stamp(t1, e.x, e.y, e.z, 0, 1, .7 * s.shade); }
   }
-  c.tris = [0, F.ni / 3]; c.far = F.build();
+  c.tris = [0, F.ni / 3]; c.far = F.build(); for (const s of c.slots) for (const i of s.hid || []) hide(c.far, s, s.rF[i]);
 }
 export function buildNear(c, rowsNear = 2) {
   const N = new Geo(9000, 16000); N.stamp(c.fix, 0, 0, 0);

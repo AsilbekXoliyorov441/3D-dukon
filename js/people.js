@@ -6,8 +6,10 @@ const q1 = new THREE.Quaternion, q2 = new THREE.Quaternion, q3 = new THREE.Quate
 const v = Array.from({ length: 14 }, () => new THREE.Vector3);
 export function initPeople(json) {
   D = json; NB = json.bones.length; D.bones.forEach((b, i) => B[b.replace('Bip01 ', '')] = i);
-  for (const k in D.clips) { const c = D.clips[k]; c.Q = dec(c.q, Int16Array); c.T = dec(c.t, Float32Array); c.q = c.t = null; }
+  D.people = {}; const c = D.clips; D.clips = {}; addClips(c);
 }
+export const addPerson = (n, p) => { D.people[n] = p; };
+export function addClips(L) { for (const k in L) { const c = L[k]; c.Q = dec(c.q, Int16Array); c.T = dec(c.t, Float32Array); c.q = c.t = null; D.clips[k] = c; } }
 export const clipInfo = k => D.clips[k];
 const geos = {};
 function geometry(name) {
@@ -27,7 +29,7 @@ export class Person {
     this.restY = p.rest[0][1]; this.a = 'idle'; this.b = null; this.w = 1; this.ta = Math.random(); this.tb = 0; this.rate = 1; this.ik = 0;
     this.up = [B['L UpperArm'], B['R UpperArm']]; this.fo = [B['L Forearm'], B['R Forearm']]; this.ha = [B['L Hand'], B['R Hand']]; this.arm = null; this.fade = 5; this.headScale = 1;
   }
-  clip(k) { return D.clips[this.f + k] || D.clips[k]; }
+  clip(k) { return D.clips[this.f + k] || D.clips[k] || D.clips[this.f + 'idle']; }
   play(k, fade = 5) { if (this.a === k) return; this.b = this.a; this.tb = this.ta; this.a = k; const sync = (x) => x === 'walk' || x === 'run'; this.ta = sync(k) && sync(this.b) ? this.tb : (sync(k) ? 0 : Math.random() * .1); this.w = 0; this.fade = fade; }
   sample(k, t, w) { // w=1 to'liq yozish, aks holda aralashtirish
     const c = this.clip(k), n = c.n - 1, x = (t - Math.floor(t)) * n, i = Math.min(n - 1, x | 0), f = x - i, Q = c.Q, o = i * NB * 4, o2 = o + NB * 4, S = 1 / 32767;

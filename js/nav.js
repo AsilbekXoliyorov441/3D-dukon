@@ -2,7 +2,9 @@
 export class Nav {
   constructor(cols, X, Z, r = .42, c = .25) {
     this.c = c; this.X = X; this.Z = Z; this.w = Math.ceil(2 * X / c); this.h = Math.ceil(2 * Z / c); const n = this.w * this.h; this.b = new Uint8Array(n); this.cost = new Float32Array(n); this.cols = cols;
-    for (let j = 0; j < this.h; j++) for (let i = 0; i < this.w; i++) { const x = (i + .5) * c - X, z = (j + .5) * c - Z; let m = 9; for (const o of cols) { const dx = Math.max(o.x0 - x, 0, x - o.x1), dz = Math.max(o.z0 - z, 0, z - o.z1); m = Math.min(m, Math.hypot(dx, dz)); } this.b[j * this.w + i] = m < r ? 1 : 0; this.cost[j * this.w + i] = m < .85 ? (.85 - m) * 3 : 0; }
+    const D = new Float32Array(n).fill(9), R = .85, lim = (v, S, k) => Math.max(0, Math.min(k, Math.floor((v + S) / c))); // har toʻsiq faqat oʻz atrofidagi kataklarni hisoblaydi
+    for (const o of cols) for (let j = lim(o.z0 - R, Z, this.h), J = Math.min(this.h - 1, lim(o.z1 + R, Z, this.h)); j <= J; j++) for (let i = lim(o.x0 - R, X, this.w), I = Math.min(this.w - 1, lim(o.x1 + R, X, this.w)); i <= I; i++) { const x = (i + .5) * c - X, z = (j + .5) * c - Z, dx = Math.max(o.x0 - x, 0, x - o.x1), dz = Math.max(o.z0 - z, 0, z - o.z1), d = Math.sqrt(dx * dx + dz * dz), k = j * this.w + i; if (d < D[k]) D[k] = d; }
+    for (let k = 0; k < n; k++) { const m = D[k]; this.b[k] = m < r ? 1 : 0; this.cost[k] = m < R ? (R - m) * 3 : 0; }
     this.g = new Float32Array(n); this.from = new Int32Array(n); this.st = new Uint32Array(n); this.stamp = 0; this.heap = new Int32Array(n * 2); this.f = new Float32Array(n);
   }
   idx(x, z) { const i = Math.max(0, Math.min(this.w - 1, (x + this.X) / this.c | 0)), j = Math.max(0, Math.min(this.h - 1, (z + this.Z) / this.c | 0)); return j * this.w + i; }
