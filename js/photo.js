@@ -20,7 +20,7 @@ export class Photos {
   region(id) { const [x, y, w, h] = AT.f[id], k = this.t.image.width / AT.W; const X = Math.round((x - 3) * k), Y = Math.round((y - 3) * k); return [X, Y, Math.round((x + w + 3) * k) - X, Math.round((y + h + 3) * k) - Y]; }
   bind() { const r = this.v.r, gl = r.getContext(), g = r.properties.get(this.t).__webglTexture; r.state.activeTexture(gl.TEXTURE0); r.state.bindTexture(gl.TEXTURE_2D, g); return gl; }
   put(p, img, mip = true) { // atlasning shu qadoqqa tegishli boʻlagini almashtirish
-    const [X, Y, w, h] = this.region(p.id), c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; if (img) x.drawImage(img, 0, 0, w, h); else x.drawImage(this.t.image, X, Y, w, h, 0, 0, w, h);
+    const [X, Y, w, h] = this.region(p.id), c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; if (img) x.drawImage(img, 0, 0, w, h); else if (this.t.flipY) x.drawImage(this.t.image, X, Y, w, h, 0, 0, w, h); else { x.translate(0, h); x.scale(1, -1); x.drawImage(this.t.image, X, this.t.image.height - Y - h, w, h, 0, 0, w, h); } // toʻliq atlas agʻdarilgan holda saqlanadi
     const gl = this.bind(); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texSubImage2D(gl.TEXTURE_2D, 0, X, this.t.image.height - Y - h, gl.RGBA, gl.UNSIGNED_BYTE, c); if (mip) this.mips();
   }
   mips() { const gl = this.bind(); gl.generateMipmap(gl.TEXTURE_2D); }

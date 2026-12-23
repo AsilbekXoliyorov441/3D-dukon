@@ -234,7 +234,7 @@ export function layout(A, SG) { // SG: belgilar atlasi
     g.box(x - .27, .92, zc + .86, .1, .035, .16, '#2A2E36', {}, .4); g.box(x - .27, .955, zc + .84, .075, .006, .06, '#9FD8C0', {}, .5); // POS
     g.box(x + .3, .9, zc - 1.55, .05, 1.65, .05, '#3A3E46', {}, .6); g.box(x + .3, 2.5, zc - 1.55, .34, .34, .1, INK); board(x + .3, 2.51, zc - 1.609, .32, .32, 'k' + (i + 1), Math.PI); board(x + .3, 2.51, zc - 1.491, .32, .32, 'k' + (i + 1));
     addCol(x - .36, zc - 1.68, x + .9, zc + 1.68, 1); blob(x - .33, zc - 1.67, x + .85, zc + 1.67, .3, .55);
-    lanes.push({ i, x, z: zc, stand: { x: x - .82, z: zc + .25 }, entry: { x: x - 1.35, z: zc - 2.5 }, exit: { x: x - 1.1, z: zc + 2.6 }, staff: { x: x + .68, z: zc + .56 }, belt0: zc - 1.5, scan: zc + .56, bag: zc + 1.25 });
+    lanes.push({ i, x, z: zc, stand: { x: x - .82, z: zc + .25 }, entry: { x: x - 1.35, z: zc - 2.5 }, exit: { x: x - 1.1, z: zc + 2.6 }, staff: { x: x + .54, z: zc + .66 }, belt0: zc - 1.5, scan: zc + .56, bag: zc + 1.0 });
   });
   // --- o'z-o'ziga xizmat
   for (let i = 0; i < 4; i++) {

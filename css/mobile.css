@@ -50,9 +50,9 @@
   #pcF button{min-height:44px}#pcD{margin-top:4px}#pcD summary{padding:12px 0}
 
   /* kassa: bitta yaxlit panel */
-  #ck{padding:4px 0 var(--sab);gap:0;max-height:60%;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -8px 40px rgba(8,12,22,.28)}#ck.done{max-height:88%}
-  .pap,.stage{background:none;box-shadow:none;border-radius:0;padding:10px 16px}.pap header{margin-bottom:0}#rcL{min-height:0;max-height:22vh}.pap .sum{padding-top:8px!important}.stage{padding-bottom:14px}
-  .s-scan{border-top:1px solid var(--line)}#scanN{font-size:15px;color:var(--mut)}#fast{min-width:112px}.pays button{height:80px}#cashO button{height:56px}
+  #ck{padding:4px 0 var(--sab);max-height:62%;box-shadow:0 -8px 40px rgba(8,12,22,.28)}#ck.cash{max-height:84%}#ck.done{max-height:90%}
+  #ck header{padding:6px 6px 2px 16px}#rcHead{font-size:17px}#ckS{padding:0 16px 8px}.pap,.stage{padding-left:16px;padding-right:16px}#now{min-height:60px}#rcL{min-height:0;max-height:15vh;margin:2px 0}.tl{padding:4px 20px 0;font-size:14px}.tot{margin:6px 16px 10px;padding:9px 14px 10px}.tot b{font-size:28px}.stage{padding-bottom:14px}
+  #scanN{color:var(--mut)}#fast{min-width:104px}.pays button{height:76px}#cashO button,#cashB button{height:46px;font-size:13.5px}.s-cash{overflow:auto;flex:0 1 auto}
   #start small{font-size:13px}#enter{height:58px}
 }
 
@@ -67,6 +67,6 @@
   #start .side{width:54vw;padding:16px 24px 16px calc(24px + var(--sl));gap:10px}#start .lock,#start p{display:none}#start.load .lock{display:flex}#start h1{font-size:20px;margin:auto 0 0}#start small{font-size:13px}#heroes span{aspect-ratio:1.5;background-size:400% auto}#enter{height:48px;flex:none}
   .drawer{width:min(400px,56vw)}.dh{padding:8px 8px 6px 16px}.ft{padding:8px 16px;gap:6px}.ft .btn,.ft .btn2{height:44px}#clear{padding:0 10px}#q{height:44px;flex:none}#chips{padding:8px 16px}.sum{font-size:20px}
   #card{right:calc(12px + var(--sr));width:min(360px,48vw);padding:12px 16px;max-height:calc(100% - 16px)}#card h2{font-size:18px}.price{margin:4px 0 8px}.price b{font-size:28px}
-  #ck{min-width:320px;padding:8px calc(8px + var(--sr)) 8px 8px;gap:8px}.pap,.stage{padding:10px 14px}#rcL{min-height:30px}.pays button{height:64px}#scan{height:50px}
+  #ck{min-width:330px;top:8px;right:calc(8px + var(--sr));bottom:8px}#ck header{padding:4px 4px 0 14px}#ckS{padding:0 14px 6px}.pap,.stage{padding-left:14px;padding-right:14px}#now{min-height:52px;padding:4px 10px 4px 6px}#rcL{min-height:0;margin:2px 0}.tl{padding:2px 18px 0;font-size:13.5px}.tot{margin:4px 14px 8px;padding:6px 14px 8px}.tot b{font-size:24px}.stage{padding-bottom:10px;gap:6px}.pays button{height:58px}#scan{height:46px}.s-cash{overflow:auto;flex:1 1 auto}.pay #rcL,.pay #now,.cash .pap,.wait .pap{display:none}
 }
 @media (max-width:760px){.pq .pa{width:40px;height:44px}}

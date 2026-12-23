@@ -1,0 +1,12 @@
+// Tez tekshiruv (brauzersiz): npm test
+import { P, BY, RECIPES, DEPTS } from '../js/catalog.js';
+import { GROUPS, search } from '../js/groups.js';
+import { lineSum, lineSave, totals, cashDue, cashOptions, change, NOTES } from '../js/money.js';
+import test from 'node:test'; import eq from 'node:assert/strict';
+test('har mahsulot aynan bitta guruhda, narxi butun va musbat', () => { const n = new Map; for (const g of Object.values(GROUPS)) for (const p of g.items) { n.set(p.id, (n.get(p.id) || 0) + 1); eq.equal(p.cat, g.cat, p.id); } for (const p of P) { eq.equal(n.get(p.id), 1, p.id); eq.ok(Number.isInteger(p.price) && p.price > 0, p.id); eq.ok(!p.old || p.old > p.price, p.id + ': eski narx yangisidan katta boʻlishi kerak'); } eq.equal(new Set(P.map(p => p.id)).size, P.length); });
+test('tayyor roʻyxatlardagi mahsulotlar bazada bor', () => { for (const r of RECIPES) for (const i of r.ids) eq.ok(BY[i], r.t + ': ' + i); });
+test('qator va jami hisobi', () => { const kg = { price: 32990, kg: true }, d = { price: 100, old: 150 }; eq.equal(lineSum(kg, .5), 16495); eq.equal(lineSum(kg, .1 + .2), 9897); eq.equal(lineSum(kg, .745), 24578); eq.equal(lineSave(d, 3), 150); const t = totals([[kg, 1.5], [d, 3]]); eq.deepEqual([t.sum, t.full, t.save, t.n], [49785, 49935, 150, 4]); eq.equal(totals([[{ price: 112000 }, 1]]).qqs, 12000); eq.equal(totals([]).sum, 0); });
+test('tasodifiy savatlar: jami qatorlar yigʻindisiga teng', () => { for (let k = 0; k < 500; k++) { const L = P.filter(() => Math.random() < .06).map(p => [p, p.kg ? (1 + Math.random() * 40 | 0) / 2 : 1 + Math.random() * 9 | 0]), t = totals(L); eq.equal(t.sum, L.reduce((n, [p, q]) => n + lineSum(p, q), 0)); eq.equal(t.full - t.save, t.sum); } });
+test('naqd: yaxlitlash, takliflar va qaytim', () => { eq.equal(cashDue(345685), 345700); eq.equal(cashDue(345649), 345600); for (let s = 100; s < 900000; s += 3790) { const due = cashDue(s), o = cashOptions(due); eq.equal(o[0], due); for (const g of o) { eq.ok(g >= due); const c = change(g - due); eq.equal(c.reduce((n, [v, k]) => n + v * k, 0), g - due); for (const [v] of c) eq.ok(NOTES.includes(v)); } } });
+test('qidiruv: kirill, ruscha va xato yozuv', () => { for (const [q, g] of [['sut', 'sutg'], ['молоко', 'sutg'], ['хлеб', 'nong'], ['gurch', 'guruch'], ['колла', 'kola']]) eq.ok(search(q).slice(0, 6).some(p => p.g === g), q); eq.equal(search('zzzzqq').length, 0); });
+test('boʻlimlar toʻliq', () => { for (const k in DEPTS) eq.ok(DEPTS[k].groups.length && DEPTS[k].where, k); });

@@ -4,7 +4,7 @@ import { View, Q } from './render.js';
 import { Game, HEROES, chunks, clamp } from './game.js';
 import { Shop, store, svg } from './shop.js';
 import { Sound } from './audio.js';
-import { load } from './load.js';
+import { load, upgrade } from './load.js';
 import { Photos } from './photo.js';
 import { minimap, Plan } from './plan.js';
 import { S } from './store.js';
@@ -17,7 +17,7 @@ async function boot() {
   const small = touch && Math.min(screen.width, screen.height) < 900, gi = (() => { try { const g = view.r.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; } catch (e) { return ''; } })();
   if (small) { Q[1].dpr = 2; Q[1].min = .6; Q[0].dpr = 1.5; Q[0].min = .6; } // telefon ekrani zich: matn aniq chiqsin, og'ir kelsa govern() o'zi kamaytiradi
   view.level = 1; if (/swiftshader|llvmpipe|software|basic render/i.test(gi)) view.level = 0; view.resize();
-  const { tex, SG } = await load(view.r, small, k => prog(.1 + k * .4)); const sound = new Sound; sound.on = store.get('snd', true); const game = new Game(view);
+  const { tex, SG, hd } = await load(view.r, small, k => prog(.1 + k * .4)); const sound = new Sound; sound.on = store.get('snd', true); const game = new Game(view);
   await game.build(tex, SG, async k => { prog(.5 + k * .36); await wait(); }); view.onLevel = (l, q) => { $('#perf').dataset.l = l; };
   const saved = store.get('hero', null); if (saved && HEROES.some(h => h[0] === saved)) game.setHero(saved);
   const shop = new Shop(game, view, sound); game.cartList = shop.arr(); game.fillCart(); const photos = new Photos(view, tex.atlas, shop);
@@ -34,6 +34,7 @@ async function boot() {
   game.on.step = v => sound.step(v); game.on.beepFar = (x, z) => { const d = Math.hypot(x - game.p.x, z - game.p.z); if (d < 14) sound.beepFar(1 - d / 14); };
   let last = performance.now(), n = 0, ui = 0; const small2 = $('#perf'); D.step = dt => { game.update(dt); shop.tick(dt); view.draw(); };
   const loop = t => { requestAnimationFrame(loop); const ms = t - last; last = t; if (D.manual || document.hidden || shop.paused) return; const dt = Math.min(.05, ms / 1000); if (dt <= 0) return; game.update(dt); shop.tick(dt); shop.tipTick(); shop.bubTick(dt); view.draw(); if (game.mode !== 'menu') view.govern(ms); if (++n % 6 === 0) { sound.cart(game.p.real || 0); act(D); if (n % 12 === 0) { mapDraw(); shop.nearTick(); } if (n % 30 === 0 && !$('#set').hidden) small2.textContent = `Yuklandi: ${D.ms} s. `+`${Math.round(1000 / view.ft)} kadr/s, ${Q[view.level].name.toLowerCase()} sifat, ${view.r.info.render.calls} chizish chaqiruvi, ${Math.round(view.r.info.render.triangles / 1000)} ming uchburchak`; } };
+  if (hd) upgrade(view, tex.atlas, photos).then(() => { D.hd = true; }).catch(e => console.warn('Toʻliq rasm yuklanmadi, yengili qoladi:', e.message));
   requestAnimationFrame(loop); setTimeout(() => { // past sifat shaderlarini fonda tayyorlab qo'yamiz, almashganda qotmasin
     if (view.level > 0) { const m = [], s = new THREE.Scene; s.add(view.hemi.clone(), view.sun.clone(), view.sun2.clone()); for (const k of ['A', 'floor']) { const u = view.mats[k].users[0]; const o = new THREE.Mesh(u.geometry, view.mats[k].lo); s.add(o); } const h = game.hero.mesh, sk = new THREE.SkinnedMesh(h.geometry, view.mats['p_' + game.heroName].lo); sk.bind(h.skeleton, h.bindMatrix); s.add(sk); view.r.compileAsync && view.r.compileAsync(s, view.cam).catch(() => {}); } }, 3000);
   if (window.claude && claude.use) claude.use('downloads').then(d => { shop.dl = d; if (!d) $('#save').hidden = true; }).catch(() => {});

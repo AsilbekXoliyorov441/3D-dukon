@@ -11,9 +11,14 @@ export async function load(renderer, small, onp) {
   const img = async (f, max, flip = true) => { // dekodlash asosiy oqimdan tashqarida, birinchi kadr qotmasin
     const big = f.startsWith('atlas'), i = new Image, u = big ? await (early || grab(f)) : new URL(f, base); i.src = u; await i.decode(); if (big) URL.revokeObjectURL(u); let s = i; if (max && i.width > max) { const c = document.createElement('canvas'); c.width = max; c.height = Math.round(i.height * max / i.width); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, c.width, c.height); s = c; }
     const t = new THREE.Texture(s); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; tick(); return t; };
-  const early = small ? grab('atlas-s.webp') : null; early?.catch(() => {}); // telefonda qaysi atlas kerakligi oldindan ma'lum
+  const early = grab('atlas-s.webp'); early.catch(() => {}); // hamma qurilma yengil atlas bilan ochiladi, kompyuterda toʻliqi keyin fonda almashadi: upgrade()
   const [at, sg, pj] = await Promise.all([J('atlas.json'), J('signs.json'), J('people.json')]); setAtlas(at); fit(P); initPeople(pj); const lite = small || renderer.capabilities.maxTextureSize < at.H; // telefon uchun yarim oʻlchamli atlas
-  const names = Object.keys(pj.people), [atlas, signs, ...pt] = await Promise.all([img(lite ? 'atlas-s.webp' : 'atlas.webp'), img('signs.webp', small ? 1024 : 0), ...names.map(n => img(pj.people[n].tex, small ? 768 : 0))]);
+  const names = Object.keys(pj.people), [atlas, signs, ...pt] = await Promise.all([img('atlas-s.webp'), img('signs.webp', small ? 1024 : 0), ...names.map(n => img(pj.people[n].tex, small ? 768 : 0))]);
   atlas.anisotropy = small ? 4 : 8; signs.anisotropy = 4; const people = {}; names.forEach((n, i) => { people[n] = pt[i]; pt[i].anisotropy = 2; }); tick();
-  return { tex: { atlas, signs, people }, SG: sg };
+  return { tex: { atlas, signs, people }, SG: sg, hd: !lite && !navigator.connection?.saveData };
+}
+// toʻliq oʻlchamli atlas: yuklash va dekodlash asosiy oqimdan tashqarida, eski rasm tayyor boʻlguncha turadi
+export async function upgrade(view, atlas, photos) {
+  const r = await fetch(new URL('../assets/atlas.webp', import.meta.url), { priority: 'low' }); if (!r.ok) throw new Error('atlas.webp ' + r.status); const b = await createImageBitmap(await r.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none' });
+  await new Promise(q => (window.requestIdleCallback || setTimeout)(q, { timeout: 1500 })); atlas.dispose(); atlas.image = b; atlas.flipY = false; atlas.needsUpdate = true; view.r.initTexture(atlas); await photos.load();
 }

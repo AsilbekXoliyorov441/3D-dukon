@@ -44,6 +44,16 @@ export class Person {
     this.ta += dt * r(this.a); if (this.w < 1) { this.tb += dt * r(this.b); this.w = Math.min(1, this.w + dt * this.fade); const e = this.w * this.w * (3 - 2 * this.w); this.sample(this.b, this.tb, 1); this.sample(this.a, this.ta, e); } else this.sample(this.a, this.ta, 1);
     if (this.headScale !== 1) this.bones[B.Head].scale.setScalar(this.headScale);
   }
+  bend(names, axis, ang, part) { // suyaklarni dunyo o'qi atrofida egish; har biriga ulushi
+    if (Math.abs(ang) < 1e-4) return; names.forEach((n, i) => { const b = this.bones[B[n]]; b.parent.updateWorldMatrix(true, false); b.parent.getWorldQuaternion(q3); q1.setFromAxisAngle(axis, ang * part[i]); q2.copy(q3).multiply(b.quaternion).premultiply(q1); b.quaternion.copy(q3.invert().multiply(q2)); b.updateMatrixWorld(true); });
+  }
+  gaze(at, w, nod = 0) { // boshni nuqtaga burish: bo'yin va bosh bo'lishib oladi, ortiqcha burilmaydi
+    const H = this.bones[B.Head]; if (!this.hf0) { const r = D.people[this.name].bind[B.Head]; this.hf0 = new THREE.Vector3(0, 0, 1).applyQuaternion(q1.fromArray(r, 3).invert()); }
+    H.updateWorldMatrix(true, false); const o = v[0].setFromMatrixPosition(H.matrixWorld), f = v[1].copy(this.hf0).applyQuaternion(H.getWorldQuaternion(q2)), t = v[2].subVectors(at, o); o.y += .08;
+    const yaw0 = Math.atan2(f.x, f.z), body = this.g.rotation.y; let y = Math.atan2(t.x, t.z) - body; while (y > Math.PI) y -= Math.PI * 2; while (y < -Math.PI) y += Math.PI * 2; y = THREE.MathUtils.clamp(y, -1.15, 1.15) + body; const p = THREE.MathUtils.clamp(Math.atan2(t.y - .08, Math.hypot(t.x, t.z)) * .8, -.8, .35) - nod;
+    let dy = y - yaw0; while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2; const dp = p - Math.asin(THREE.MathUtils.clamp(f.y, -1, 1));
+    this.bend(['Neck', 'Head'], v[3].set(0, 1, 0), dy * w, [.45, .55]); this.bend(['Neck', 'Head'], v[4].set(-Math.cos(y), 0, Math.sin(y)), dp * w, [.4, .6]);
+  }
   // qo'llarni nishonga yetkazish: T = [chap, o'ng] {p:Vector3, F:barmoq yo'nalishi, N:kaft yo'nalishi}
   reach(T, w) {
     if (w <= .001) return; this.g.updateWorldMatrix(true, false); this.mesh.updateMatrixWorld(true);

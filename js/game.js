@@ -4,6 +4,7 @@ import { P, BY } from './catalog.js';
 import { Geo, product, cell, rgb, AT } from './geo.js';
 import { S, layout, buildChunk, hideItem, restock, chunks, cols, lanes, kiosks, spots, locs, secs, SGN, addCol } from './store.js';
 import { DEPTS } from './catalog.js';
+import { Cashier } from './cashier.js';
 import { GROUPS } from './groups.js';
 import { Person } from './people.js';
 import { Nav, pushOut } from './nav.js';
@@ -16,7 +17,7 @@ function canvasTex(w, h, f, o = {}) { const c = document.createElement('canvas')
 const noise = (x, w, h, n, a) => { for (let i = 0; i < n; i++) { const v = Math.random() * 255 | 0; x.fillStyle = `rgba(${v},${v},${v},${a})`; x.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 3, 1 + Math.random() * 3); } };
 
 async function groupSigns() { // guruh yozuvlari: chapda bo'lim rangi, o'ngda nomi
-  try { await document.fonts.load('700 40px Onest', 'Oʻgʻ'); } catch (e) {}
+  try { await document.fonts.load('700 40px Onest', 'OʻgʻЖя'); } catch (e) {}
   return canvasTex(SGN.W, SGN.H, x => { x.textBaseline = 'middle'; for (const g of Object.values(GROUPS)) { const X = g.n % 4 * SGN.w, Y = (g.n / 4 | 0) * SGN.h; x.fillStyle = '#1D2433'; x.fillRect(X, Y, SGN.w, SGN.h); x.fillStyle = DEPTS[g.cat].c; x.fillRect(X, Y, 20, SGN.h); let f = 46; do x.font = `700 ${f}px Onest, sans-serif`; while (x.measureText(g.t).width > SGN.w - 60 && --f > 20); x.fillStyle = '#fff'; x.fillText(g.t, X + 40, Y + SGN.h / 2 + 2); } });
 }
 export class Game {
@@ -66,7 +67,7 @@ export class Game {
     this.peopleTex = tex.people; for (const n in tex.people) v.mat('p_' + n, { map: tex.people[n], alphaTest: .45, side: THREE.DoubleSide }, { roughness: .78, envMapIntensity: .75 });
     this.heroes = {}; for (const [n] of HEROES) { const h = new Person(n); v.use(h.mesh, 'p_' + n); h.mesh.layers.enable(1); h.g.visible = false; s.add(h.g); h.blob = this.blob(.62, .62); h.blob.visible = false; this.heroes[n] = h; }
     this.setHero(HEROES[0][0]);
-    const ST = [['female_adult_01', lanes[0]], ['male_adult_06', lanes[1]], ['female_adult_01', lanes[2]], ['male_adult_06', lanes[3]]]; ST.forEach(([n, l]) => { const m = this.person(n); m.g.position.set(l.staff.x, 0, l.staff.z); m.g.rotation.y = -Math.PI / 2; m.play('idle'); l.cashier = m; m.w = 1; this.staff.push(m); });
+    const ST = [['female_adult_01', lanes[0]], ['male_adult_06', lanes[1]], ['female_adult_01', lanes[2]], ['male_adult_06', lanes[3]]]; ST.forEach(([n, l]) => { const m = this.person(n); m.g.position.set(l.staff.x, 0, l.staff.z); m.g.rotation.y = -Math.PI / 2; m.play('idle'); m.w = 1; l.cashier = new Cashier(this, m, l); this.staff.push(m); });
     const chef = this.person('chef_female_01'); chef.g.position.set(13.4, 0, -11.75); chef.play('work'); this.staff.push(chef); const gd = this.person('security_male_01'); gd.g.position.set(12.1, 0, 12.4); gd.g.rotation.y = -2.2; gd.play('look'); this.staff.push(gd);
     const NP = ['male_adult_02', 'female_adult_09', 'male_adult_14', 'female_adult_14', 'male_adult_11', 'female_adult_02', 'male_adult_07', 'female_adult_06', 'male_adult_08', 'female_adult_05']; NP.forEach((n, i) => this.npcs.push(new Npc(this, n, i)));
     await tick(.8);
@@ -169,10 +170,12 @@ export class Game {
     let d = this.face != null ? Math.min(c.dist, 2.5) : c.dist; const dx = -sy * cp, dy = spn, dz = -cy * cp; for (const b of cols) { if (b.h < 1.5) continue; const D = segBox(px, pz, dx * d, dz * d, b, .16); if (D < 1 && py + dy * d * D < b.h + .15) d = Math.min(d, Math.max(.7, d * D)); } c.d = d < c.d ? damp(c.d, d, 22, dt) : damp(c.d, d, 4, dt);
     cam.position.set(px + dx * c.d, Math.max(.35, py + dy * c.d), pz + dz * c.d); t1.set(px + sy * 3 * cp, py - spn * 3, pz + cy * 3 * cp); cam.lookAt(t1);
   }
+  prop(p) { const m = this.view.use(new THREE.Mesh(this.prodGeo(p)), 'A'); this.scene.add(m); return m; } // vaqtinchalik mahsulot
+  unprop(m) { this.scene.remove(m); const u = this.view.mats.A.users, i = u.indexOf(m); if (i >= 0) u.splice(i, 1); }
   fly2(p1, l1, d, f1 = 50) { const cam = this.view.cam; cam.getWorldDirection(t2); const l0 = cam.position.clone().addScaledVector(t2, 2.5); this.cine = { p0: cam.position.clone(), p1, l0, l1, t: 0, d, f0: cam.fov, f1 }; this.mode = 'cine'; }
   people(dt) {
     const q = Q[this.view.level], cam = this.view.cam, tick = this.tk = (this.tk || 0) + 1; this.npcs.forEach((n, i) => { const on = n.name !== this.heroName && n.rank < q.npc; if (on !== n.m.g.visible) { n.m.g.visible = on; if (n.cart) n.cart.visible = on; } if (on) n.update(dt, tick + i, cam); });
-    this.staff.forEach((m, i) => { const d = m.g.position.distanceTo(cam.position), st = d > 12 ? 3 : 1; m.acc = (m.acc || 0) + dt; if ((tick + i) % st) return; if (d < 24) m.update(m.acc, 0); m.acc = 0; });
+    this.staff.forEach((m, i) => { const d = m.g.position.distanceTo(cam.position), st = d > 12 ? 3 : 1; m.acc = (m.acc || 0) + dt; if ((tick + i) % st) return; if (d < 24) { m.update(m.acc, 0); if (m.ctl) m.ctl.tick(m.acc); } m.acc = 0; });
   }
   flying(dt) {
     for (let i = this.fly.length - 1; i >= 0; i--) { const f = this.fly[i]; f.t += dt / f.d; if (f.t < .25) continue; const t = clamp((f.t - .25) / .75, 0, 1), y = this.cart.rotation.y; t1.set(this.cart.position.x + Math.sin(y) * .5, .72, this.cart.position.z + Math.cos(y) * .5); f.m.position.lerpVectors(f.from, t1, ease(t)); f.m.position.y += Math.sin(t * Math.PI) * .28; f.m.rotation.y += dt * 2.5; if (t >= 1) { this.scene.remove(f.m); this.view.mats.A.users.splice(this.view.mats.A.users.indexOf(f.m), 1); this.fly.splice(i, 1); this.emit('drop', f.p); if (f.last) this.fillCart(); } }
@@ -228,7 +231,7 @@ class Npc {
     if (this.st === 'walk' || this.st === 'out' || this.st === 'in') {
       const t = this.path[this.k]; if (!t) { this.arrive(); } else { const dx = t.x - this.x, dz = t.z - this.z, d = Math.hypot(dx, dz); if (d < (this.k === this.path.length - 1 ? .15 : .35)) { this.k++; if (this.k >= this.path.length) this.arrive(); } else { const want = Math.atan2(dx, dz), da = wrap(want - this.yaw); this.yaw = wrap(this.yaw + clamp(da, -dt * 3.4, dt * 3.4)); v = this.bias * clamp(Math.cos(da) * 1.2, .05, 1); const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw), see = (x, z, r) => { const ax = x - this.x, az = z - this.z, f = ax * fx + az * fz, s = ax * fz - az * fx; return f > .1 && f < r && Math.abs(s) < .55; }; let stop = false; if (G.mode !== 'menu' && see(G.p.x, G.p.z, 1.7)) stop = true; if (!stop) for (const n of G.npcs) if (n !== this && n.m.g.visible && see(n.x, n.z, 1.55) && (n.i < this.i || n.st === 'look')) { stop = true; break; } if (stop) { v = 0; this.block += dt * 1.3; if (this.block > 1.6) { v = this.bias * .8; this.yaw += dt * .9; if (this.block > 3) { this.block = 0; if (this.st === 'walk' && !this.lane) { this.left++; this.next(); } } } } } }
     } else if (this.st === 'look') { this.t -= dt; if (this.goal) { const w = Math.atan2(-this.goal.nx, -this.goal.nz); this.yaw = wrap(this.yaw + clamp(wrap(w - this.yaw) * 4, -2.6, 2.6) * dt); } if (this.t < 0) this.next(); }
-    else if (this.st === 'pay') { this.t -= dt; this.yaw = wrap(this.yaw + clamp(wrap(Math.PI / 2 - this.yaw) * 4, -2.6, 2.6) * dt); this.bp = (this.bp || 0) + dt; if (this.bp > 1.1) { this.bp = 0; G.emit('beepFar', this.x, this.z); } if (this.t < 0) { const L = this.lane; L.busy = null; L.cashier.play('idle'); this.lane = null; this.path = [{ x: this.x, z: this.z }, { x: L.x - 1.2, z: 9.6 }, { x: 7.9 + Math.random() * .8, z: 12.4 }, { x: 8.4, z: 16 }, { x: 4, z: 22 }]; const p = G.nav.path(L.x - 1.2, 9.8, 8.3, 12.2); if (p) this.path = [{ x: this.x, z: this.z }, ...p, { x: 8.4, z: 16 }, { x: 4, z: 22 }]; this.k = 1; this.st = 'out'; } }
+    else if (this.st === 'pay') { this.t -= dt; this.yaw = wrap(this.yaw + clamp(wrap(Math.PI / 2 - this.yaw) * 4, -2.6, 2.6) * dt); const K = this.lane.cashier; if (this.t > 0 && this.feeds > 0 && K.canPlace() && (this.bp = (this.bp || 0) + dt) > .55) { this.bp = 0; this.feeds--; const p = P[Math.random() * P.length | 0]; K.feed(G.prop(p), p, p.kg ? 1 : 1, t1.set(this.x + .25, .95, this.z - 1.1)); } if (this.t < 0 && (K.free || this.t < -9)) { const L = this.lane; L.busy = null; K.clear(); K.on = {}; K.set('off'); this.lane = null; this.path = [{ x: this.x, z: this.z }, { x: L.x - 1.2, z: 9.6 }, { x: 7.9 + Math.random() * .8, z: 12.4 }, { x: 8.4, z: 16 }, { x: 4, z: 22 }]; const p = G.nav.path(L.x - 1.2, 9.8, 8.3, 12.2); if (p) this.path = [{ x: this.x, z: this.z }, ...p, { x: 8.4, z: 16 }, { x: 4, z: 22 }]; this.k = 1; this.st = 'out'; } }
     else if (this.st === 'gone') { this.t -= dt; if (this.t < 0) { this.x = 14; this.z = 22; this.left = 3 + Math.random() * 5 | 0; const s = spots[Math.random() * spots.length | 0]; const p = G.nav.path(9.7, 12.4, s.x, s.z) || [{ x: 9.7, z: 12.4 }]; this.goal = s; this.path = [{ x: 14, z: 22 }, { x: 9.7, z: 16.5 }, ...p]; this.k = 1; this.st = 'in'; } }
     this.sp = damp(this.sp, v, 7, dt); this.x += Math.sin(this.yaw) * this.sp * dt; this.z += Math.cos(this.yaw) * this.sp * dt;
     const g = this.m.g; g.position.set(this.x, 0, this.z); g.rotation.y = this.yaw; if (this.cart) { this.cart.position.set(this.x + Math.sin(this.yaw) * .5, 0, this.z + Math.cos(this.yaw) * .5); this.cart.rotation.y = this.yaw; }
@@ -236,6 +239,6 @@ class Npc {
     const dx = this.x - cam.position.x, dz = this.z - cam.position.z, d = Math.hypot(dx, dz), e = cam.matrixWorld.elements, front = -(dx * e[8] + dz * e[10]) > -1.5; this.acc += dt; const every = !front ? 8 : d > 15 ? 3 : d > 9 ? 2 : 1; if (tick % every) return; this.m.play(this.sp > .15 ? 'walk' : this.st === 'look' ? 'look' : 'idle', 4); this.m.update(this.acc, Math.max(.4, this.sp)); this.acc = 0;
     if (this.cart && front && d < 13) { const y = this.yaw, fx = Math.sin(y), fz = Math.cos(y), T = this.T || (this.T = [0, 1].map(() => ({ p: new V3, F: new V3, N: new V3, w: 1 }))), cx = this.cart.position.x, cz = this.cart.position.z; for (let s = 0; s < 2; s++) { const o = s ? -.185 : .185, t = T[s]; t.p.set(cx + fz * o - fx * .07, 1.045, cz - fx * o - fz * .07); t.F.set(fx * .8, -.35, fz * .8); t.N.set(fx * .25, -1, fz * .25); } this.m.reach(T, 1); }
   }
-  arrive() { if (this.st === 'out') { this.st = 'gone'; this.t = 3 + Math.random() * 8; this.path = null; return; } if (this.lane) { this.st = 'pay'; this.t = 7 + Math.random() * 6; this.lane.cashier.play('work'); return; } this.st = 'look'; this.t = 2.5 + Math.random() * 7; }
+  arrive() { if (this.st === 'out') { this.st = 'gone'; this.t = 3 + Math.random() * 8; this.path = null; return; } if (this.lane) { this.st = 'pay'; this.t = 6 + Math.random() * 6; this.feeds = 5 + Math.random() * 6 | 0; const K = this.lane.cashier; K.on = { beep: () => this.G.emit('beepFar', this.x, this.z) }; K.cust.set(this.x, 1.6, this.z); K.set('scan'); K.greet(); return; } this.st = 'look'; this.t = 2.5 + Math.random() * 7; }
 }
 export { lanes, kiosks, cols, chunks, locs, secs, V3, clamp, lerp, ease, damp, wrap };
