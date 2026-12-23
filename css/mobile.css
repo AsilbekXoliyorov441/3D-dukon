@@ -1,5 +1,6 @@
 /* Telefon ko'rinishi. Hamma asosiy amal bosh barmoq yetadigan pastki qismda, panellar pastdan chiqadi va surib yopiladi. */
-#deps,#scrim,#catBar,#sndRow,.grab,.na,#pcM,.ci,#subs{display:none}
+#deps,#scrim,#catBar,#sndRow,.grab,.na,#pcM,.ci,#subs,#cartN,#budO,.row s{display:none}
+.lf{font-style:normal}#clear{display:flex;align-items:center;gap:6px}#clear[hidden],.nil .ft{display:none}#clear svg{width:17px;height:17px}.empty i{width:76px;height:76px;margin:0 auto 14px;border-radius:50%;background:var(--soft);color:var(--mut);display:grid;place-items:center}.empty .btn,.empty .btn2{width:100%;margin-top:14px}.empty .btn+.btn2{margin-top:8px}.rp.sale{color:var(--red)}.step button:disabled{opacity:.3}
 @media (pointer:coarse){
   body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}input,#paper{user-select:text;-webkit-user-select:text}
   button,summary,a{touch-action:manipulation}button:active{opacity:.82}
@@ -143,13 +144,23 @@
   #catBar{height:46px;margin:8px 10px calc(8px + var(--sab));padding:0 14px;gap:10px;border-radius:13px;font-size:15px}
 
   /* savat: narx va soni o'ngda ustma-ust, amallar ikki ustunda */
-  #cart .row{grid-template-columns:44px minmax(0,1fr) auto;gap:3px 10px;padding:8px 14px}.row .rm{grid-row:span 2}.rm b{font-size:14.5px;line-height:1.22}.rm small{font-size:12.5px}.rp{font-size:15px;text-align:right}.row .step{grid-column:3;justify-self:end}
-  .row .step{border-radius:10px}.row .step button{width:36px;height:34px}.row .step span{min-width:30px;font-size:14px}
-  .ft{grid-template-columns:1fr 1fr;padding:8px 14px calc(10px + var(--sab));gap:7px}.ft>*{grid-column:1/3}.sum{font-size:20px}.sum span:first-child{font-size:14.5px}#sumSave{font-size:13px}
-  #budW{grid-template-columns:1fr 132px;font-size:13.5px;gap:4px 10px}#bud{height:36px;font-size:16px;font-weight:500;padding:0 10px}#budT{font-size:13px}
+  /* ---- savat: katta surat, nomga to'liq en, pastda faqat jami va kassa ---- */
+  #cart .dh{padding:6px 8px 8px 16px;justify-content:flex-start;gap:8px}#cart .dh .close{margin-left:auto;color:var(--mut)}#cartN{display:block;font-size:13px;color:var(--mut);padding-top:3px}#cartN:empty{display:none}
+  #cartL{padding:0 14px}
+  #cart .row{grid-template-columns:72px minmax(0,1fr) auto;grid-template-rows:auto 1fr;gap:4px 12px;padding:10px 0;align-items:start}#cart .row:last-child{border:0}
+  #cart .row .th{display:none}#cart .ci{display:block;grid-row:span 2;width:72px;height:76px;padding:6px;object-fit:contain;background:#F4F5F7;border-radius:13px}#cart .row .ci+.rm,.row .rm{grid-row:auto}#cart .row .th+.th{display:block;grid-row:span 2;zoom:1}
+  #cart .rm{grid-column:2/4}.rm b{font-size:14.5px;line-height:1.25;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.rm small{display:block;font-size:12.5px;line-height:1.35}#cart .lf{display:none}
+  #cart .rp{grid-column:3;grid-row:2;align-self:end;height:34px;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;font-size:16px;line-height:1.1}.row .rp s:not([hidden]){display:block;font-size:12.5px;font-weight:500;color:var(--mut)}
+  #cart .row .step{grid-column:2;grid-row:2;justify-self:start;align-self:end}.row .step{border-radius:11px}.row .step button{width:40px;height:34px}.row .step button:active{background:#E1E5EB}.row .step span{min-width:26px;font-size:14.5px}
+  #cartX{display:grid;gap:8px;padding:6px 14px 14px}.nil #cartX{display:none}
+  #budW{grid-template-columns:1fr 132px;font-size:14px;font-weight:600;gap:8px 10px;background:var(--soft);border-radius:13px;padding:7px 8px 7px 13px}#bud{height:36px;font-size:16px;font-weight:600;padding:0 11px;border:1.5px solid transparent}#bud:focus{outline:0;border-color:var(--ink)}#bud::placeholder{font-weight:500;color:#6A7280}#budB{background:#DDE1E8;margin-right:5px}#budT{font-size:13px;margin:-3px 0 3px}#cartX #budT.over{display:none}#cartX #budB{margin-bottom:4px}
+  #cartX .two2{gap:8px}#cartX .two2 .btn2{height:42px;font-size:13px;padding:0 6px;gap:7px;white-space:nowrap;background:none;border:1.5px solid var(--line)}#cartX .two2 svg{width:18px;height:18px;color:var(--mut)}
+  .ft{grid-template-columns:1fr 1fr;padding:10px 14px calc(10px + var(--sab));gap:0 8px;border:0;box-shadow:0 -4px 16px rgba(16,22,36,.08);z-index:1}.ft>*{grid-column:1/3}.sum{font-size:22px;line-height:1.15}.sum span:first-child{font-size:15px}
+  #sumSave,#budO{font-size:13px;font-weight:600;line-height:1.4}#sumSave{grid-column:1/3;grid-row:2}#budO:not(:empty){display:block;color:var(--red)}.ft .btn,.ft .btn2{margin-top:9px}
+  .empty{padding:22px 24px calc(22px + var(--sab));text-align:center}.empty b{font-size:17px}.empty p{margin:4px 0 0;font-size:14px}
   .btn{height:48px;font-size:15px;border-radius:13px}.btn2{height:46px;font-size:14.5px;border-radius:12px}
-  .ft #toTill{grid-column:1}.ft #toSelf{grid-column:2;font-size:14px;padding:0 6px;height:48px}.ft #toSelf svg{display:none}.ft .two2{gap:7px}.ft .two2 .btn2{height:38px;font-size:12.5px;padding:0 4px;gap:5px;white-space:nowrap;background:none;border:1px solid var(--line)}.ft .two2 svg{width:17px;height:17px}
-  #cart #clear{position:absolute;top:13px;right:50px;min-height:40px;font-size:13px;padding:0 8px;text-decoration:none}
+  .ft #toTill,.ft #toSelf{height:50px;font-size:14.5px;padding:0 6px;border-radius:14px}.ft #toTill{grid-column:1}.ft #toSelf{grid-column:2}.ft #toSelf svg{display:none}
+  #cart #clear{position:absolute;top:17px;right:52px;width:44px;height:44px;min-height:0;padding:0;margin:0;justify-content:center;color:var(--mut)}#clear span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#clear svg{width:21px;height:21px}
   .empty{padding:28px 20px}.empty b{font-size:16px}
 
   /* mahsulot kartasi */
