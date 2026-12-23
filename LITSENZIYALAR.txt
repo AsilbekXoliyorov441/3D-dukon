@@ -4,7 +4,7 @@ RASTA 3D supermarket: uchinchi tomon ashyolari
    Copyright (c) 2020 Microsoft. MIT License. https://github.com/microsoft/Microsoft-Rocketbox
    (modellar soddalashtirilgan, teksturalari kichraytirilgan, bitta kassir kiyimi qayta boʻyalgan)
 2) Mahsulot suratlari: Yandex Lavka (lavka.yandex.uz) va Korzinka (korzinka.uz) ochiq mahsulot sahifalari, 23.12.2026; Cesar surati Mokriy Nos (mokryinos.ru),
-   pomidorning rastadagi surati Fruktlain (fruktlain.ru) sahifalaridan. assets/hd dagi toʻliq suratlar ham shu manbalardan, foni kesilgan. Suratlar, logotiplar va qadoq dizayni oʻz egalariga tegishli, quyidagi MIT litsenziyasi ularga tatbiq
+   pomidorning rastadagi surati Fruktlain (fruktlain.ru) sahifalaridan. assets/hd dagi toʻliq va assets/card dagi katalog suratlari ham shu manbalardan, foni kesilgan. Suratlar, logotiplar va qadoq dizayni oʻz egalariga tegishli, quyidagi MIT litsenziyasi ularga tatbiq
    etilmaydi. Saytni ommaga yoki tijoratga chiqarishdan oldin egalaridan ruxsat olish kerak.
 3) 3D kutubxona: three.js r170
    Copyright (c) 2010-2024 three.js authors. MIT License. https://threejs.org
