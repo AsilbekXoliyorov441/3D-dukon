@@ -2,8 +2,8 @@
 import * as THREE from '../vendor/three.module.min.js';
 export const Q = { // sifat darajalari
   0: { name: 'Tez', dpr: 1, min: .6, std: false, mirror: false, npc: 5, near: 4.2, aniso: 2, rows: 1 },
-  1: { name: 'Oʻrta', dpr: 1.35, min: .7, std: true, mirror: false, npc: 8, near: 6, aniso: 4, rows: 2 },
-  2: { name: 'Yuqori', dpr: 1.8, min: .8, std: true, mirror: true, npc: 10, near: 7.5, aniso: 8, rows: 2 },
+  1: { name: 'Oʻrta', dpr: 1.35, min: .7, std: true, mirror: false, npc: 10, near: 6, aniso: 4, rows: 2 },
+  2: { name: 'Yuqori', dpr: 1.8, min: .8, std: true, mirror: true, npc: 14, near: 7.5, aniso: 8, rows: 2 },
 };
 export class View {
   constructor(canvas) {

@@ -23,7 +23,7 @@ export class Share {
   constructor(D) {
     const S = this.s = D.shop, f = document.querySelector('#cart .ft'), r = el('div', 'two2'); this.D = D;
     const a = this.a = el('button', 'btn2 sm'), o = this.o = el('button', 'btn2 sm'); a.innerHTML = svg('send', 19); a.append(el('span', '', 'Savatni yuborish')); o.innerHTML = svg('bagi', 19); o.append(el('span', '', 'Buyurtma berish')); a.onclick = () => this.send(); o.onclick = () => this.order(); r.append(a, o); f.insertBefore(r, document.querySelector('#clear'));
-    this.sync = () => { r.hidden = !S.items.size || !!D.race?.on; }; this.sync();
+    this.sync = () => { r.hidden = !S.items.size; }; this.sync();
   }
   send() { const S = this.s, a = S.arr(), t = totals(a); if (!a.length) return; dialog('Savatni yuborish', [el('p', '', 'Havolani ochgan odamda shu savat tayyor turadi.'), lines(a), el('div', 'dl-s', `${fmt(t.sum)} soʻm`), shareRow(cartLink(S), `${tr('RASTA doʻkonidagi savatim')}: ${tr(`${a.length} mahsulot`)}, ${tr(fmt(t.sum) + ' soʻm')}`)]); }
   incoming(raw) {

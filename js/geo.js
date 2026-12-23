@@ -165,12 +165,15 @@ function card(g, p, lod, roll = 0) { // yassi surat, orqasidan ham o ªngidek ko 
     for (let j = 0; j < R.length - 1; j++) { const a = b + j * 2; g.t(a, a + 1, a + 3); g.t(a, a + 3, a + 2); }
   }
 }
-function solid(g, p, lod) {
+export function whole(p, long) { // paket uchun bitta dona: tik turadi, markazi nolda; uzunlari yonboshlaydi
+  const g = new Geo(256, 512); solid(g, p, 0, true); g.transform(new THREE.Matrix4().makeRotationZ(long ? Math.PI / 2 : 0).multiply(new THREE.Matrix4().makeTranslation(0, -p.fz, 0))); return g;
+}
+function solid(g, p, lod, stand) {
   const m = AT.m[p.id], F = cell(AT.f[p.id]), far = lod > 0, hi = lod < 0, loose = p.loose, kind = p.kind, soft = kind === 'puff' || kind === 'flat', W1 = [1, 1, 1];
   const w = loose ? p.fx * 2 : p.w, h = loose ? p.fz * 2 : p.h, d = loose ? p.fy : p.d, H = half(kind, far, hi, p), nx = H.length;
   let R = m.r[far ? 1 : hi ? 2 : 0]; const at = v => { let i = 1; while (i < R.length - 1 && R[i][0] < v) i++; const a = R[i - 1], b = R[i], t = Math.max(0, Math.min(1, (v - a[0]) / (b[0] - a[0] || 1))); return [v, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; };
   if (soft || kind === 'blob') R = (far ? (soft ? [0, .12, .88, 1] : [0, .1, .32, .68, .9, 1]) : hi ? [0, .01, .03, .07, .13, .2, .3, .4, .5, .6, .7, .8, .87, .93, .97, .99, 1] : kind === 'blob' ? [0, .03, .13, .32, .5, .68, .87, .97, 1] : [0, .02, .08, .2, .38, .62, .8, .92, .98, 1]).map(at); // yumshoq sirtga oraliq qatorlar kerak
-  const mw = Math.max(...R.map(r => r[2] - r[1])) || 1, n = R.length, G = kind === 'cyl' ? (p.shape === 'can' ? .5 : .4) : kind === 'puff' ? .38 : p.loose ? .3 : .18, lay = loose && lod !== -2;
+  const mw = Math.max(...R.map(r => r[2] - r[1])) || 1, n = R.length, G = kind === 'cyl' ? (p.shape === 'can' ? .5 : .4) : kind === 'puff' ? .38 : p.loose ? .3 : .18, lay = loose && lod !== -2 && !stand;
   const dep = (r) => { const q = (r[2] - r[1]); if (kind === 'cyl') return q * w / 2 * (d / w); if (kind === 'blob') return d / 2 * q / mw; if (kind === 'box') return d / 2; return d / 2 * Math.sqrt(Math.max(0, 1 - Math.pow(Math.abs(2 * r[0] - 1), kind === 'flat' ? 2.6 : 4))) + .0012; };
   const put = (x, y, z, a, b, c, u, v, col, gl) => lay ? g.v(x, z + d / 2, h / 2 - y, a, c, -b, u, v, col, gl) : g.v(x, y, z, a, b, c, u, v, col, gl);
   for (const s of far ? [1] : [1, -1]) {

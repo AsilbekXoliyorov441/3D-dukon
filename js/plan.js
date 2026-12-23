@@ -2,12 +2,12 @@
 import { DEPTS, BY, fmt } from './catalog.js';
 import { GROUPS } from './groups.js';
 import { chunks, cols, lanes, kiosks, secs } from './game.js';
-import { S } from './store.js';
+import { S, AX, DOOR } from './store.js';
 import { tr } from './i18n.js';
 import { el, thumb, svg } from './shop.js';
 const $ = s => document.querySelector(s);
 // bo'lim yozuvlari: [bo'lim, x, z, burilish]
-const LABELS = [['gigiyena', -13.75, -4.1, -1], ['kimyo', -11.45, -4.1, -1], ['gazak', -10.15, -4.1, -1], ['shirin', -7.85, -4.1, -1], ['choy', -6.55, -4.1, -1], ['yorma', -4.25, -4.1, -1], ['konserva', -2.95, -4.1, -1], ['ichimlik', -.65, -4.1, -1], ['muz', -15.55, -2.9, -1], ['ichimlik', 15.5, -3.5, -1], ['sut', -10.3, -12.45, 0], ['gosht', -.65, -12.45, 0], ['non', 7, -12.6, 0], ['meva', 8, 1, 0]];
+const LABELS = [['gigiyena', -21.95, -8.9, -1], ['kimyo', -18.25, -8.9, -1], ['gigiyena', -19.65, -8.9, -1], ['gazak', -15.95, -8.9, -1], ['shirin', -14.55, -8.9, -1], ['choy', -10.85, -8.9, -1], ['yorma', -8.55, -8.9, -1], ['konserva', -4.85, -8.9, -1], ['ichimlik', -1.15, -5, -1], ['muz', -23.6, -3.4, -1], ['ichimlik', 23.4, -2.9, -1], ['sut', -15.35, -17.5, 0], ['gosht', -1.6, -17.5, 0], ['non', 8.6, -17.7, 0], ['meva', 9.7, 2.2, 0]];
 const rect = s => { const c = s.c; if (c.cat === 'meva') return [c.x - 1.05, c.z - .75, c.x + 1.05, c.z + .75]; const [ax, az] = c.world(s.x0, .02), [bx, bz] = c.world(s.x1, c.front); return [Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz)]; };
 function base(x, k) { // o'zgarmas qism; x - kontekst, k - metrdagi piksel
   const X = v => (v + S.X) * k, Z = v => (v + S.Z) * k, R = (a, b, c, d, f) => { x.fillStyle = f; x.fillRect(X(a), Z(b), (c - a) * k, (d - b) * k); };
@@ -30,7 +30,7 @@ export function minimap({ game, shop }) {
 }
 export class Plan {
   constructor(game, shop) {
-    this.g = game; this.shop = shop; this.sel = null; const c = this.c = $('#planC'); this.k = 40; c.width = 2 * S.X * this.k; c.height = 2 * S.Z * this.k; this.x = c.getContext('2d'); this.bg = document.createElement('canvas'); this.bg.width = c.width; this.bg.height = c.height; this.paint(this.bg.getContext('2d'));
+    this.g = game; this.shop = shop; this.sel = null; const c = this.c = $('#planC'); this.k = 30; c.width = 2 * S.X * this.k; c.height = 2 * S.Z * this.k; this.x = c.getContext('2d'); this.bg = document.createElement('canvas'); this.bg.width = c.width; this.bg.height = c.height; this.paint(this.bg.getContext('2d'));
     const at = e => { const r = c.getBoundingClientRect(); return this.hit((e.clientX - r.left) / r.width * 2 * S.X - S.X, (e.clientY - r.top) / r.height * 2 * S.Z - S.Z); };
     c.onpointermove = e => { if (e.pointerType !== 'mouse') return; const s = at(e); c.style.cursor = s ? 'pointer' : ''; this.hov = s; this.draw(); $('#planH').textContent = s ? this.title(s) : 'Rastani bosing, ichidagi mahsulotlar chiqadi'; };
     c.onpointerleave = () => { this.hov = null; this.draw(); }; c.onclick = e => { const s = at(e); if (s) this.pick(s); };
@@ -40,8 +40,8 @@ export class Plan {
   paint(x) {
     const k = this.k; base(x, k); x.strokeStyle = '#fff'; x.lineWidth = 3; for (const s of secs) { const [a, b, c, d] = rect(s); x.strokeRect((a + S.X) * k, (b + S.Z) * k, (c - a) * k, (d - b) * k); }
     x.textAlign = 'center'; x.textBaseline = 'middle'; const put = (t, X, Z, rot, f, col) => { x.save(); x.translate((X + S.X) * k, (Z + S.Z) * k); if (rot) x.rotate(-Math.PI / 2); x.font = f; x.fillStyle = col; x.fillText(tr(String(t)), 0, 0); x.restore(); };
-    for (const [d, X, Z, r] of LABELS) put(DEPTS[d].t, X, Z, r, '700 29px Onest, sans-serif', '#1D2433'); put('Kassalar', -9.35, 9.4, 0, '700 29px Onest, sans-serif', '#1D2433'); put('Oʻzingiz skanerlang', -.45, 9.6, 0, '700 27px Onest, sans-serif', '#1D2433'); put('Kirish', 9, 13.3, 0, '700 29px Onest, sans-serif', '#B0162F');
-    [-14.6, -10.8, -7.2, -3.6, .2].forEach((X, i) => { x.beginPath(); x.arc((X + S.X) * k, (2.9 + S.Z) * k, 25, 0, 7); x.fillStyle = '#D4213D'; x.fill(); put(i + 1, X, 2.95, 0, '800 30px Onest, sans-serif', '#fff'); });
+    for (const [d, X, Z, r] of LABELS) put(DEPTS[d].t, X, Z, r, '700 29px Onest, sans-serif', '#1D2433'); put('Kassalar', -12.8, 14.6, 0, '700 29px Onest, sans-serif', '#1D2433'); put('Oʻzingiz skanerlang', 1.1, 15, 0, '700 27px Onest, sans-serif', '#1D2433'); put('Kirish', DOOR.x, DOOR.z - .8, 0, '700 29px Onest, sans-serif', '#B0162F');
+    AX.forEach((X, i) => { x.beginPath(); x.arc((X + S.X) * k, (7.3 + S.Z) * k, 25, 0, 7); x.fillStyle = '#D4213D'; x.fill(); put(i + 1, X, 7.35, 0, '800 30px Onest, sans-serif', '#fff'); });
   }
   hit(X, Z) { let b = null, bd = .7; for (const s of secs) { const [a, c, d, e] = rect(s), q = Math.hypot(Math.max(a - X, 0, X - d), Math.max(c - Z, 0, Z - e)); if (q < bd) { bd = q; b = s; } } return b; }
   draw() {

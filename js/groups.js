@@ -91,7 +91,7 @@ const G = {
   ],
 };
 // bo'lim zalning qayerida; osma belgilardagi qator raqamlari bilan bir xil
-const WHERE = { gigiyena: "1-qator", muz: "1-qator, chap devor", kimyo: "2-qator", gazak: "2-qator", shirin: "3-qator", choy: "3-qator", yorma: "4-qator", konserva: "4-qator", ichimlik: "5-qator va o'ng devor", sut: "Orqa devor", gosht: "Orqa devor", non: "Orqa devor, o'ng burchak", meva: "Zalning o'ng tomoni" };
+const WHERE = { gigiyena: "1 va 2-qator", muz: "1-qator, chap devor", kimyo: "2-qator", gazak: "3-qator", shirin: "3 va 4-qator", choy: "4-qator", yorma: "5-qator", konserva: "5 va 6-qator", ichimlik: "6 va 7-qator, o'ng devor", sut: "Orqa devor", gosht: "Orqa devor", non: "Orqa devor, o'ng burchak", meva: "Zalning o'ng tomoni" };
 export const GROUPS = {}, SOM = ' soʻm';
 for (const k in DEPTS) {
   DEPTS[k].where = uz(WHERE[k]); DEPTS[k].groups = [];
@@ -108,6 +108,7 @@ for (const p of P) {
   const m = /^([\d.,]+)\s*(kg|g|ml|l|dona)$/i.exec(p.size || ''); if (!m) continue;
   const [k, per] = UNIT[m[2].toLowerCase()], n = parseFloat(m[1].replace(',', '.')) * k; if (n > 0) p.unit = { v: p.price / n, per, one: Math.abs(n - 1) < 1e-6 };
 }
+for (const p of P) if (p.kg) p.size = '1 kg narxi'; // vazni xaridorga bogʻliq, "1 kg" deb turmasin
 const rank = p => p.unit ? ['kg', 'L', 'dona'].indexOf(p.unit.per) : 3; // kg, litr va dona o'zaro solishtirilmaydi, alohida turadi
 export const cheaper = (a, b) => rank(a) - rank(b) || (a.unit ? a.unit.v - b.unit.v : a.price - b.price);
 export const SORTS = { asl: ["Odatiy tartib", null], arzon: ["Avval arzon", (a, b) => a.price - b.price], qimmat: ["Avval qimmat", (a, b) => b.price - a.price], birlik: ["1 kg / 1 L narxi", cheaper], chegirma: ["Katta chegirma", (a, b) => off(b) - off(a)] };

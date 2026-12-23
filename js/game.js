@@ -2,7 +2,8 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { P, BY } from './catalog.js';
 import { Geo, product, cell, rgb, AT } from './geo.js';
-import { S, layout, buildChunk, hideItem, restock, chunks, cols, lanes, kiosks, spots, locs, secs, SGN, addCol } from './store.js';
+import { S, DOOR, AX, AISLES, layout, buildChunk, buildNear, hideItem, restock, chunks, cols, lanes, kiosks, spots, locs, secs, SGN, addCol } from './store.js';
+import { Bags, bagged, parts } from './bag.js';
 import { DEPTS } from './catalog.js';
 import { Cashier } from './cashier.js';
 import { GROUPS } from './groups.js';
@@ -18,12 +19,14 @@ const noise = (x, w, h, n, a) => { for (let i = 0; i < n; i++) { const v = Math.
 
 async function groupSigns() { // guruh yozuvlari: chapda bo'lim rangi, o'ngda nomi
   try { await document.fonts.load('700 40px Onest', 'OʻgʻЖя'); } catch (e) {}
-  return canvasTex(SGN.W, SGN.H, x => { x.textBaseline = 'middle'; for (const g of Object.values(GROUPS)) { const X = g.n % 4 * SGN.w, Y = (g.n / 4 | 0) * SGN.h; x.fillStyle = '#1D2433'; x.fillRect(X, Y, SGN.w, SGN.h); x.fillStyle = DEPTS[g.cat].c; x.fillRect(X, Y, 20, SGN.h); let f = 46; do x.font = `700 ${f}px Onest, sans-serif`; while (x.measureText(g.t).width > SGN.w - 60 && --f > 20); x.fillStyle = '#fff'; x.fillText(g.t, X + 40, Y + SGN.h / 2 + 2); } });
+  return canvasTex(SGN.W, SGN.H, x => { x.textBaseline = 'middle'; for (const g of Object.values(GROUPS)) { const X = g.n % 4 * SGN.w, Y = (g.n / 4 | 0) * SGN.h; x.fillStyle = '#1D2433'; x.fillRect(X, Y, SGN.w, SGN.h); x.fillStyle = DEPTS[g.cat].c; x.fillRect(X, Y, 20, SGN.h); let f = 46; do x.font = `700 ${f}px Onest, sans-serif`; while (x.measureText(g.t).width > SGN.w - 60 && --f > 20); x.fillStyle = '#fff'; x.fillText(g.t, X + 40, Y + SGN.h / 2 + 2); }
+    AISLES.forEach((L, i) => { const X = i % 4 * SGN.aw, Y = SGN.top + (i / 4 | 0) * SGN.ah, w = SGN.aw, h = SGN.ah; x.fillStyle = '#1D2433'; x.fillRect(X, Y, w, h); x.fillStyle = '#D4213D'; x.fillRect(X, Y, 150, h); x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '800 132px Onest, sans-serif'; x.fillText(i + 1, X + 75, Y + h / 2 + 8); x.textAlign = 'left'; L.forEach((k, j) => { const y = Y + h / 2 + (L.length > 1 ? (j - .5) * 84 : 0); x.fillStyle = DEPTS[k].c; x.fillRect(X + 172, y - 27, 12, 54); let f = 44; do x.font = `700 ${f}px Onest, sans-serif`; while (x.measureText(DEPTS[k].t).width > w - 222 && --f > 18); x.fillStyle = '#fff'; x.fillText(DEPTS[k].t, X + 200, y + 3); }); });
+    for (let i = 0; i < 6; i++) { const X = i * 130, Y = SGN.top + SGN.ah * 2; x.fillStyle = '#1D2433'; x.fillRect(X, Y, 130, 130); x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '800 96px Onest, sans-serif'; x.fillText(i + 1, X + 65, Y + 70); } });
 }
 export class Game {
   constructor(view) {
-    this.view = view; this.scene = view.scene; this.items = new Map; this.time = 0; this.mode = 'menu'; this.npcs = []; this.staff = []; this.fly = []; this.keys = {}; this.stick = { x: 0, y: 0 }; this.on = {}; this.reachT = 0; this.sold = [];
-    this.p = { x: 9, z: 10.2, yaw: Math.PI, speed: 0, step: 0 }; this.c = { yaw: Math.PI, pitch: .2, dist: 3.15, tx: 9, ty: 1.45, tz: 10.2, fp: false, idle: 0, d: 3.15 }; this.route = null; this.hover = null; this.mouse = new THREE.Vector2(2, 2);
+    this.view = view; this.scene = view.scene; this.items = new Map; this.time = 0; this.mode = 'menu'; this.npcs = []; this.staff = []; this.fly = []; this.keys = {}; this.stick = { x: 0, y: 0 }; this.on = {}; this.reachT = 0; this.sold = []; this.packs = []; this.bags = new Bags(view); this.inCart = new Map;
+    this.p = { x: DOOR.x, z: DOOR.z - 3.8, yaw: Math.PI, speed: 0, step: 0 }; this.c = { yaw: Math.PI, pitch: .2, dist: 3.15, tx: DOOR.x, ty: 1.45, tz: DOOR.z - 3.8, fp: false, idle: 0, d: 3.15 }; this.route = null; this.hover = null; this.mouse = new THREE.Vector2(2, 2);
   }
   emit(k, ...a) { this.on[k] && this.on[k](...a); }
   // ---------- qurish (bosqichma-bosqich, progress bilan) ----------
@@ -34,7 +37,7 @@ export class Game {
     const par = canvasTex(512, 512, (x, w, h) => { const n = 8, u = w / n; for (let j = 0; j < n; j++) for (let i = -1; i < 3; i++) { const X = i * u * 4 + (j % 4) * u, l = 48 + Math.random() * 12; for (const ox of [0]) { const g = x.createLinearGradient(0, j * u, 0, j * u + u); g.addColorStop(0, `hsl(31,34%,${l + 3}%)`); g.addColorStop(1, `hsl(29,35%,${l}%)`); x.fillStyle = g; x.fillRect(X, j * u, u * 4 - 1.5, u - 1.5); for (let k = 0; k < 14; k++) { x.fillStyle = `rgba(70,38,12,${Math.random() * .1})`; x.fillRect(X, j * u + Math.random() * u, u * 4 - 2, 1); } } } }, { wrap: THREE.RepeatWrapping });
     v.mat('floor', { map: tile }, { roughness: .32, envMapIntensity: .5 }, v.floorPatch()); v.mat('floor2', { map: par }, { roughness: .4, envMapIntensity: .45 }, v.floorPatch());
     const plane = (x0, z0, x1, z1, u, key) => { const g = new THREE.BufferGeometry; g.setAttribute('position', new THREE.Float32BufferAttribute([x0, 0, z1, x1, 0, z1, x1, 0, z0, x0, 0, z0], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([x0 / u, -z1 / u, x1 / u, -z1 / u, x1 / u, -z0 / u, x0 / u, -z0 / u], 2)); g.setIndex([0, 1, 2, 0, 2, 3]); const m = v.use(new THREE.Mesh(g), key); this.still(m); s.add(m); return m; };
-    plane(-S.X, -S.Z, 2.4, S.Z, 1.2, 'floor'); plane(2.4, 5.7, S.X, S.Z, 1.2, 'floor'); plane(2.4, -S.Z, S.X, 5.7, 1.6, 'floor2');
+    plane(-S.X, -S.Z, 1.2, S.Z, 1.2, 'floor'); plane(1.2, 7.2, S.X, S.Z, 1.2, 'floor'); plane(1.2, -S.Z, S.X, 7.2, 1.6, 'floor2');
     await tick(.05); const L = layout(AT, SG); await tick(.12);
     const add = (g, key, layers, mat) => { const m = new THREE.Mesh(g.build(), mat); if (key) v.use(m, key); layers.forEach((l, i) => i ? m.layers.enable(l) : m.layers.set(l)); this.still(m); s.add(m); return m; };
     add(L.env, 'A', [0, 1]); this.glow = add(L.glow, null, [0, 1], new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
@@ -42,16 +45,15 @@ export class Game {
     add(L.gsg, null, [0, 1], new THREE.MeshBasicMaterial({ map: await groupSigns(), color: '#EDEDED' }));
     const sh = add(L.shadow, null, [0], new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); sh.renderOrder = 1;
     this.glassMat = new THREE.MeshStandardMaterial({ color: '#DCEBF2', transparent: true, opacity: .13, roughness: .04, metalness: .1, envMapIntensity: 1.6, depthWrite: false, side: THREE.DoubleSide }); const gl = add(L.glass, null, [0], this.glassMat); gl.renderOrder = 5;
-    { const d = L.decal, g = new Geo(8, 12); g.quad([7.9, .008, 10.0], [10.1, .008, 10.0], [10.1, .008, 7.8], [7.9, .008, 7.8], '#ffffff', d); const m = add(g, null, [0], new THREE.MeshBasicMaterial({ map: tex.signs, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, color: '#E8E8E8' })); m.renderOrder = 2; }
+    { const d = L.decal, g = new Geo(8, 12); const X = DOOR.x, Z = DOOR.z - 4; g.quad([X - 1.1, .008, Z], [X + 1.1, .008, Z], [X + 1.1, .008, Z - 2.2], [X - 1.1, .008, Z - 2.2], '#ffffff', d); const m = add(g, null, [0], new THREE.MeshBasicMaterial({ map: tex.signs, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, color: '#E8E8E8' })); m.renderOrder = 2; }
     this.outside(tex); this.doors(L);
     // rasta bo'laklari
     for (let i = 0; i < chunks.length; i++) {
-      const c = chunks[i]; buildChunk(c, Q[v.level].rows); const f = (g, near) => { const m = v.use(new THREE.Mesh(g), 'A'); m.position.set(c.x, 0, c.z); m.rotation.y = c.yaw; this.still(m); if (near) { m.layers.set(0); m.visible = false; } else { m.layers.set(0); m.layers.enable(1); } s.add(m); return m; };
-      c.mn = f(c.near, 1); c.mf = f(c.far, 0); c.ctr = new V3(...c.world(0, c.front / 2)); c.cx = c.world(0, c.front / 2)[0]; c.cz = c.world(0, c.front / 2)[1]; c.isNear = false; if (i % 3 === 2) await tick(.12 + .6 * i / chunks.length);
+      const c = chunks[i]; buildChunk(c); c.mn = null; c.mf = this.chunkMesh(c, c.far); c.mf.layers.enable(1); c.ctr = new V3(...c.world(0, c.front / 2)); c.cx = c.world(0, c.front / 2)[0]; c.cz = c.world(0, c.front / 2)[1]; c.isNear = false; if (i % 12 === 11) await tick(.12 + .6 * i / chunks.length);
     }
     this.nav = new Nav(cols, S.X, S.Z); this.cartNav = this.nav;
     // aravachalar
-    this.cartGeo = cartGeometry(); { const g = new Geo(20000, 40000); for (const x of [13.7, 14.3]) for (let i = 0; i < 9; i++) g.stamp(this.cartGeo, x, 0, 7.75 + i * .24, 0, 1, .95); for (let i = 0; i < 9; i++) g.stamp(this.cartGeo, 14.0, 0, 10.2 + i * .24, 0, 1, .95); add(g, 'A', [0, 1]); }
+    this.cartGeo = cartGeometry(); { const g = new Geo(20000, 40000); for (const x of [19.7, 20.3]) for (let i = 0; i < 9; i++) g.stamp(this.cartGeo, x, 0, 12.75 + i * .24, 0, 1, .95); for (let i = 0; i < 9; i++) g.stamp(this.cartGeo, 20, 0, 15.2 + i * .24, 0, 1, .95); add(g, 'A', [0, 1]); }
     this.cart = v.use(new THREE.Mesh(this.cartGeo.build()), 'A'); this.cart.layers.enable(1); s.add(this.cart); this.cart.frustumCulled = false;
     const sb = canvasTex(64, 64, (x) => { const g = x.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(0,0,0,.62)'); g.addColorStop(.5, 'rgba(0,0,0,.3)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
     this.blobM = new THREE.MeshBasicMaterial({ map: sb, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }); this.blobG = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
@@ -67,11 +69,14 @@ export class Game {
     this.peopleTex = tex.people; for (const n in tex.people) v.mat('p_' + n, { map: tex.people[n], alphaTest: .45, side: THREE.DoubleSide }, { roughness: .78, envMapIntensity: .75 });
     this.heroes = {}; for (const [n] of HEROES) { const h = new Person(n); v.use(h.mesh, 'p_' + n); h.mesh.layers.enable(1); h.g.visible = false; s.add(h.g); h.blob = this.blob(.62, .62); h.blob.visible = false; this.heroes[n] = h; }
     this.setHero(HEROES[0][0]);
-    const ST = [['female_adult_01', lanes[0]], ['male_adult_06', lanes[1]], ['female_adult_01', lanes[2]], ['male_adult_06', lanes[3]]]; ST.forEach(([n, l]) => { const m = this.person(n); m.g.position.set(l.staff.x, 0, l.staff.z); m.g.rotation.y = -Math.PI / 2; m.play('idle'); m.w = 1; l.cashier = new Cashier(this, m, l); this.staff.push(m); });
-    const chef = this.person('chef_female_01'); chef.g.position.set(13.4, 0, -11.75); chef.play('work'); this.staff.push(chef); const gd = this.person('security_male_01'); gd.g.position.set(12.1, 0, 12.4); gd.g.rotation.y = -2.2; gd.play('look'); this.staff.push(gd);
-    const NP = ['male_adult_02', 'female_adult_09', 'male_adult_14', 'female_adult_14', 'male_adult_11', 'female_adult_02', 'male_adult_07', 'female_adult_06', 'male_adult_08', 'female_adult_05']; NP.forEach((n, i) => this.npcs.push(new Npc(this, n, i)));
+    const ST = lanes.map((l, i) => [i % 2 ? 'male_adult_06' : 'female_adult_01', l]); ST.forEach(([n, l]) => { const m = this.person(n); m.g.position.set(l.staff.x, 0, l.staff.z); m.g.rotation.y = -Math.PI / 2; m.role = 'kassa'; m.play('idle'); m.w = 1; l.cashier = new Cashier(this, m, l); this.staff.push(m); });
+    const chef = this.person('chef_female_01'); chef.role = 'non'; chef.g.position.set(18.8, 0, -16.75); chef.play('work'); this.staff.push(chef); const gd = this.person('security_male_01'); gd.role = 'posbon'; gd.g.position.set(DOOR.x + 3.1, 0, DOOR.z - 1.6); gd.g.rotation.y = -2.2; gd.play('look'); this.staff.push(gd);
+    const NP = ['male_adult_02', 'female_adult_09', 'male_adult_14', 'female_adult_14', 'male_adult_11', 'female_adult_02', 'male_adult_07', 'female_adult_06', 'male_adult_08', 'female_adult_05', 'female_adult_14', 'male_adult_02', 'female_adult_09', 'male_adult_11']; NP.forEach((n, i) => this.npcs.push(new Npc(this, n, i)));
     await tick(.8);
   }
+  chunkMesh(c, g) { const m = this.view.use(new THREE.Mesh(g), 'A'); m.position.set(c.x, 0, c.z); m.rotation.y = c.yaw; this.still(m); m.layers.set(0); this.scene.add(m); return m; }
+  near(c) { if (c.mn) return; c.mn = this.chunkMesh(c, buildNear(c, Q[this.view.level].rows)); c.mn.visible = false; }
+  warm(x, z, r = 7) { for (const c of chunks) if (Math.hypot(c.cx - x, c.cz - z) < r) this.near(c); } // shu nuqta atrofini oldindan yigʻish
   still(m) { m.updateMatrix(); m.matrixAutoUpdate = false; }
   blob(w, d) { const b = new THREE.Mesh(this.blobG, this.blobM); b.scale.set(w, 1, d); b.position.y = .006; b.renderOrder = 2; this.scene.add(b); return b; }
   person(n) { const m = new Person(n); this.view.use(m.mesh, 'p_' + n); m.mesh.layers.enable(1); this.scene.add(m.g); const b = this.blob(.62, .62); b.position.y = 0; this.scene.remove(b); b.position.set(0, .006, 0); m.g.add(b); return m; }
@@ -85,10 +90,10 @@ export class Game {
       for (let i = 0; i < 70; i++) { const a = i * 30 + (i * 17) % 13, r = 16 + (i * 7) % 14; x.fillStyle = ['#4F7D3C', '#5F8E46', '#446E36'][i % 3]; x.beginPath(); x.arc(a, 362 - r * .4, r, 0, 7); x.fill(); }
       x.fillStyle = '#8D9298'; x.fillRect(0, 372, w, 140); x.fillStyle = '#A9ADB2'; x.fillRect(0, 372, w, 10); x.fillStyle = '#E9EBEC'; for (let i = 0; i < 30; i++) x.fillRect(i * 74, 440, 36, 4);
       const car = (a, c) => { x.fillStyle = c; x.beginPath(); x.roundRect(a, 388, 104, 24, 8); x.fill(); x.beginPath(); x.roundRect(a + 20, 370, 60, 24, 10); x.fill(); x.fillStyle = '#26323D'; x.beginPath(); x.roundRect(a + 26, 374, 48, 14, 5); x.fill(); x.fillStyle = '#17191C'; for (const o of [22, 82]) { x.beginPath(); x.arc(a + o, 412, 9, 0, 7); x.fill(); } }; ['#F2F2F2', '#C8CCD0', '#1F3A5C', '#F2F2F2', '#8E1C22', '#2A2D31', '#E8E8E8', '#5B6F7E'].forEach((c, i) => car(90 + i * 246, c));
-    }); const m = new THREE.Mesh(new THREE.PlaneGeometry(70, 17.5), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); m.position.set(9, 3.2, 34); m.rotation.y = Math.PI; m.layers.enable(1); this.still(m); s.add(m);
-    const g = new THREE.Mesh(new THREE.PlaneGeometry(70, 21).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#9FA3A6', toneMapped: false })); g.position.set(9, -.02, 24.4); this.still(g); s.add(g);
+    }); const m = new THREE.Mesh(new THREE.PlaneGeometry(90, 22.5), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); m.position.set(DOOR.x - 5, 4.4, DOOR.z + 20); m.rotation.y = Math.PI; m.layers.enable(1); this.still(m); s.add(m);
+    const g = new THREE.Mesh(new THREE.PlaneGeometry(90, 21).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#9FA3A6', toneMapped: false })); g.position.set(DOOR.x - 5, -.02, DOOR.z + 10.4); this.still(g); s.add(g);
   }
-  doors() { this.door = { o: 0, m: [-1, 1].map(k => { const g = new Geo(100, 200); const W = 1.78; for (const [x, y, w, h] of [[-W / 2, 0, .05, 2.48], [W / 2 - .05, 0, .05, 2.48], [-.025, 0, W, .08], [-.025, 2.4, W, .08]]) g.box(x + (w > .1 ? .025 : .025), y, 0, w, h, .05, '#3A3E46', {}, .5); const m = this.view.use(new THREE.Mesh(g.build()), 'A'); const gl = new THREE.Mesh(new THREE.PlaneGeometry(W, 2.4), this.glassMat); gl.position.y = 1.22; gl.renderOrder = 5; m.add(gl); m.position.set(9 + k * .9, 0, S.Z - .1); this.scene.add(m); return m; }) }; }
+  doors() { this.door = { o: 0, m: [-1, 1].map(k => { const g = new Geo(100, 200); const W = 1.78; for (const [x, y, w, h] of [[-W / 2, 0, .05, 2.48], [W / 2 - .05, 0, .05, 2.48], [-.025, 0, W, .08], [-.025, 2.4, W, .08]]) g.box(x + (w > .1 ? .025 : .025), y, 0, w, h, .05, '#3A3E46', {}, .5); const m = this.view.use(new THREE.Mesh(g.build()), 'A'); const gl = new THREE.Mesh(new THREE.PlaneGeometry(W, 2.4), this.glassMat); gl.position.y = 1.22; gl.renderOrder = 5; m.add(gl); m.position.set(DOOR.x + k * .9, 0, S.Z - .1); this.scene.add(m); return m; }) }; }
 
   // ---------- mahsulot nishoni ----------
   slotAt(o, d, max = 9) { // nur bilan eng yaqin javon katagini topish
@@ -97,7 +102,7 @@ export class Game {
   }
   personAt(o, d, max) { // odam ustiga bosildimi: nur va vertikal silindr
     let b = null, bt = max; const L = Math.hypot(d.x, d.z) || 1e-6, t = (m, x, z, k) => { const f = ((x - o.x) * d.x + (z - o.z) * d.z) / L; if (f < .3) return; const s = Math.abs((x - o.x) * d.z - (z - o.z) * d.x) / L; if (s > .3) return; const h = f / L, y = o.y + d.y * h; if (y < 0 || y > 1.88 || h >= bt) return; bt = h; b = { m, k, t: h }; };
-    for (const n of this.npcs) if (n.m.g.visible) t(n.m, n.x, n.z, 'npc'); this.staff.forEach((m, i) => t(m, m.g.position.x, m.g.position.z, i < 4 ? 'kassa' : i === 4 ? 'non' : 'posbon')); return b;
+    for (const n of this.npcs) if (n.m.g.visible) t(n.m, n.x, n.z, 'npc'); this.staff.forEach(m => t(m, m.g.position.x, m.g.position.z, m.role)); return b;
   }
   slotDist(s) { const x = clamp(this.p.x, s.min[0], s.max[0]), z = clamp(this.p.z, s.min[2], s.max[2]); return Math.hypot(x - this.p.x, z - this.p.z); }
   pickAt(nx, ny) { ray.setFromCamera(this.mouse.set(nx, ny), this.view.cam); const s = this.slotAt(ray.ray.origin, ray.ray.direction, 14); return { slot: s, ray: ray.ray }; }
@@ -106,8 +111,30 @@ export class Game {
     for (const c of chunks) { if (Math.hypot(c.cx - this.p.x, c.cz - this.p.z) > 3.4) continue; for (const s of c.slots) { if (!s.left) continue; const X = (s.min[0] + s.max[0]) / 2, Z = (s.min[2] + s.max[2]) / 2, Y = (s.min[1] + s.max[1]) / 2, dx = X - this.p.x, dz = Z - this.p.z, d = Math.hypot(dx, dz); if (d > 2) continue; const sc = d * .6 + Math.abs(Y - 1.15) * .8 - (dx * fx + dz * fz) / d * .5; if (sc < bs) { bs = sc; b = s; } } } return b;
   }
   itemWorld(s, i, out) { const e = s.list[i], c = s.chunk; const [x, z] = c.world(e.x, e.z); return out.set(x, e.y, z); }
-  take(s, n = 1) { // n - dona (kg uchun yarim kilogramm bo'laklari)
-    const p = s.p; let vis = Math.min(p.kg ? Math.min(3, n) : n, 4); for (let k = 0; k < vis; k++) { if (!s.left) break; let i = --s.left; const from = this.itemWorld(s, i, new V3); hideItem(s.chunk, s, i); s.t = this.time; const m = this.view.use(new THREE.Mesh(this.prodGeo(p)), 'A'); m.position.copy(from); m.rotation.y = s.chunk.yaw + (s.list[i].yaw || 0); m.visible = true; this.scene.add(m); this.fly.push({ m, from, t: -k * .12, d: .55, p, last: k === vis - 1 }); if (!k) { this.reach = { p: from.clone(), t: 0 }; } }
+  // vaznli mahsulot: donalar birma-bir ochiq paketga tushadi, tugiladi, yorliq yopishtiriladi va paket aravachaga boradi
+  pack(s, q) {
+    const p = s.p, part = parts(p, q)[0], K = this.bags.shape(p, part), g = new THREE.Group, a = this.itemWorld(s, Math.max(0, s.left - 1), new V3), dx = this.p.x - a.x, dz = this.p.z - a.z; this.packAt(a, g.position); g.rotation.y = Math.atan2(dx, dz); this.scene.add(g);
+    const T = { p, q: part, K, g, a, t: 0, fr: [], end: 0 }, F = this.bags.fruit(p), step = K.pos.length ? Math.min(.11, 1.5 / K.pos.length) : 0; if (K.open) { T.film = new THREE.Mesh(K.open, this.bags.fm); T.film.renderOrder = 4; g.add(T.film); }
+    g.updateMatrixWorld(true); K.pos.forEach((e, i) => { let from = a; if (s.left > 1 && i < 14) { const j = --s.left; from = this.itemWorld(s, j, new V3); hideItem(s.chunk, s, j); } const m = this.view.use(new THREE.Mesh(F.b), 'A'); from = g.worldToLocal(from.clone()); m.position.copy(from); m.rotation.set(e.tilt, e.yaw, 0, 'YXZ'); m.visible = false; g.add(m); T.fr.push({ m, from, e, t: .22 + i * step }); }); s.t = this.time;
+    T.end = K.pos.length ? .22 + K.pos.length * step + .34 : .3; this.packs.push(T); this.reach = { p: a.clone(), t: 0 };
+  }
+  packAt(a, out) { // paket aravacha ustida, kameraga ochiq tomonda ushlab turiladi
+    const p = this.p, c = this.c; if (c.fp) return out.set(p.x + Math.sin(c.yaw) * .85, 1.24, p.z + Math.cos(c.yaw) * .85); const dx = a.x - p.x, dz = a.z - p.z, d = Math.hypot(dx, dz) || 1, r = this.view.cam.aspect < 1 ? .42 : .62, k = Math.min(.75, d * .6); return out.set(p.x + dx / d * k - Math.cos(c.yaw) * r, 1.12, p.z + dz / d * k + Math.sin(c.yaw) * r);
+  }
+  packing(dt) {
+    for (let i = this.packs.length - 1; i >= 0; i--) {
+      const T = this.packs[i]; T.t += dt; if (!T.bag) {
+        T.g.position.lerp(this.packAt(T.a, t4), 1 - Math.exp(-dt * 7));
+        for (const f of T.fr) { const e = clamp((T.t - f.t) / .34, 0, 1); if (T.t < f.t || f.ok) continue; f.m.visible = true; const u = ease(e); f.m.position.set(lerp(f.from.x, f.e.x, u), lerp(f.from.y, f.e.y, u) + Math.sin(e * Math.PI) * .2, lerp(f.from.z, f.e.z, u)); if (e === 1) { f.ok = 1; this.emit('fruit', T.p); if (!this.reach && T.t < T.end - .4) this.reach = { p: f.m.getWorldPosition(new V3), t: .1 }; } }
+        if (T.t >= T.end) { for (const f of T.fr) this.unprop(f.m), T.g.remove(f.m); if (T.film) T.g.remove(T.film); T.fr.length = 0; T.bag = this.bags.make(T.p, T.q); T.g.add(T.bag); T.t = 0; T.from = T.g.position.clone(); T.yaw = T.g.rotation.y; this.emit('tie', T.p); } continue;
+      }
+      const sq = Math.min(1, T.t / .16); T.bag.scale.set(1 + (1 - sq) * .06, 1 - (1 - sq) * .06, 1 + (1 - sq) * .06); const t = clamp((T.t - .34) / .5, 0, 1), y = this.cart.rotation.y; t1.set(this.cart.position.x + Math.sin(y) * .5, .56, this.cart.position.z + Math.cos(y) * .5); T.g.position.lerpVectors(T.from, t1, ease(t)); T.g.position.y += Math.sin(t * Math.PI) * .2;
+      if (t === 1) { this.unpack(i); this.emit('drop', T.p); this.fillCart(); }
+    }
+  }
+  unpack(i) { const T = this.packs.splice(i, 1)[0]; for (const f of T.fr) this.unprop(f.m); if (T.bag) this.bags.free(T.bag); this.scene.remove(T.g); }
+  take(s, n = 1) { // n - dona yoki kilogramm
+    const p = s.p; if (bagged(p)) { this.pack(s, p.kg ? n : 1); this.lookSlot(s); this.sold.push(s); this.emit('take', p, n); return; } let vis = Math.min(n, 4); for (let k = 0; k < vis; k++) { if (!s.left) break; let i = --s.left; const from = this.itemWorld(s, i, new V3); hideItem(s.chunk, s, i); s.t = this.time; const m = this.view.use(new THREE.Mesh(this.prodGeo(p)), 'A'); m.position.copy(from); m.rotation.y = s.chunk.yaw + (s.list[i].yaw || 0); m.visible = true; this.scene.add(m); this.fly.push({ m, from, t: -k * .12, d: .55, p, last: k === vis - 1 }); if (!k) { this.reach = { p: from.clone(), t: 0 }; } }
     this.lookSlot(s); this.sold.push(s); this.emit('take', p, n);
   }
   lookSlot(s) { const a = Math.atan2((s.min[0] + s.max[0]) / 2 - this.p.x, (s.min[2] + s.max[2]) / 2 - this.p.z); if (!this.c.fp) this.face = a; }
@@ -133,10 +160,10 @@ export class Game {
     // o'z ko'zi bilan: chap/o'ng buriladi (to'liq 360), oldinga qaragan tomonga yuradi, orqaga tisariladi
     const dz = (v, z) => Math.sign(v) * Math.max(0, Math.min(1, Math.abs(v)) - z) / (1 - z), tx = fpv && mag > .08 ? dz(ix, .14) : 0;
     c.tr = fpv ? damp(c.tr || 0, tx * (.55 + .45 * Math.abs(tx)) * 2.3, 14, dt) : 0; if (Math.abs(c.tr) > .002) { c.yaw = wrap(c.yaw - c.tr * dt); c.idle = 0; }
-    if (mag > .08 && fpv) { if (this.route && this.route.walk) this.stop(); want = c.yaw; const f = dz(iy, .16); speedT = f > 0 ? (run ? 2.7 : 1.55) * f : 1.2 * f; }
-    else if (mag > .08) { if (this.route && this.route.walk) this.stop(); want = c.yaw + Math.atan2(-ix, iy); speedT = (run ? 2.7 : 1.55) * mag; }
+    if (mag > .08 && fpv) { if (this.route && this.route.walk) this.stop(); want = c.yaw; const f = dz(iy, .16); speedT = f > 0 ? (run ? 3.2 : 1.7) * f : 1.2 * f; }
+    else if (mag > .08) { if (this.route && this.route.walk) this.stop(); want = c.yaw + Math.atan2(-ix, iy); speedT = (run ? 3.2 : 1.7) * mag; }
     else if (this.route && this.route.walk && this.mode !== 'menu' && !this.inspect) {
-      const R = this.route, t = R.p[R.i]; const dx = t.x - p.x, dz = t.z - p.z, d = Math.hypot(dx, dz), last = R.i === R.p.length - 1; if (d < (last ? .26 : .38) || (last && R.stuck > .35 && d < .95)) { R.i++; if (R.i >= R.p.length) { const e = R.end, f = R.face; this.stop(); this.face = f; this.faceCam = true; e && e(); } } else { want = Math.atan2(dx, dz); speedT = last && d < .9 ? .9 : (R.len > 9 ? 2.3 : 1.6); }
+      const R = this.route, t = R.p[R.i]; const dx = t.x - p.x, dz = t.z - p.z, d = Math.hypot(dx, dz), last = R.i === R.p.length - 1; if (d < (last ? .26 : .38) || (last && R.stuck > .35 && d < .95)) { R.i++; if (R.i >= R.p.length) { const e = R.end, f = R.face; this.stop(); this.face = f; this.faceCam = true; e && e(); } } else { want = Math.atan2(dx, dz); speedT = last && d < .9 ? .9 : (R.len > 9 ? 2.9 : 1.7); }
       if (this.route) { R.stuck = (p.real || 0) < .2 ? R.stuck + dt : 0; if (R.stuck > 1.6) { const e = R.p[R.p.length - 1]; if (Math.hypot(e.x - p.x, e.z - p.z) < 1.4) R.i = R.p.length - 1, R.p[R.i] = { x: p.x, z: p.z }; else { const n = this.nav.path(p.x, p.z, e.x, e.z); if (n) { R.p = n; R.i = 1; } R.stuck = 0; } } }
     }
     if (this.route) { this.rT = (this.rT || 0) + dt; if (this.rT > .12) { this.rT = 0; if (!this.route.walk) { const R = this.route; while (R.i < R.p.length - 1 && Math.hypot(R.p[R.i].x - p.x, R.p[R.i].z - p.z) < 1.1) R.i++; const e = R.p[R.p.length - 1]; if (Math.hypot(e.x - p.x, e.z - p.z) < 1.1) { const f = R.end; this.stop(); f && f(); } else if (Math.hypot(R.p[R.i].x - p.x, R.p[R.i].z - p.z) > 5 || !this.nav.clear(p.x, p.z, R.p[R.i].x, R.p[R.i].z)) { const n = this.nav.path(p.x, p.z, e.x, e.z); if (n) { R.p = n; R.i = 1; } } } this.drawRoute(); } this.arrowT.offset.y = -(this.time * 1.1) % 1; }
@@ -170,28 +197,32 @@ export class Game {
     let d = this.face != null ? Math.min(c.dist, 2.5) : c.dist; const dx = -sy * cp, dy = spn, dz = -cy * cp; for (const b of cols) { if (b.h < 1.5) continue; const D = segBox(px, pz, dx * d, dz * d, b, .16); if (D < 1 && py + dy * d * D < b.h + .15) d = Math.min(d, Math.max(.7, d * D)); } c.d = d < c.d ? damp(c.d, d, 22, dt) : damp(c.d, d, 4, dt);
     cam.position.set(px + dx * c.d, Math.max(.35, py + dy * c.d), pz + dz * c.d); t1.set(px + sy * 3 * cp, py - spn * 3, pz + cy * 3 * cp); cam.lookAt(t1);
   }
-  prop(p) { const m = this.view.use(new THREE.Mesh(this.prodGeo(p)), 'A'); this.scene.add(m); return m; } // vaqtinchalik mahsulot
-  unprop(m) { this.scene.remove(m); const u = this.view.mats.A.users, i = u.indexOf(m); if (i >= 0) u.splice(i, 1); }
+  prop(p, q = 1) { if (bagged(p)) { const m = this.bags.make(p, q); this.scene.add(m); return m; } const m = this.view.use(new THREE.Mesh(this.prodGeo(p)), 'A'); this.scene.add(m); return m; } // vaqtinchalik mahsulot
+  unprop(m) { if (m.bag) return this.bags.free(m); this.scene.remove(m); const u = this.view.mats.A.users, i = u.indexOf(m); if (i >= 0) u.splice(i, 1); }
   fly2(p1, l1, d, f1 = 50) { const cam = this.view.cam; cam.getWorldDirection(t2); const l0 = cam.position.clone().addScaledVector(t2, 2.5); this.cine = { p0: cam.position.clone(), p1, l0, l1, t: 0, d, f0: cam.fov, f1 }; this.mode = 'cine'; }
   people(dt) {
     const q = Q[this.view.level], cam = this.view.cam, tick = this.tk = (this.tk || 0) + 1; this.npcs.forEach((n, i) => { const on = n.name !== this.heroName && n.rank < q.npc; if (on !== n.m.g.visible) { n.m.g.visible = on; if (n.cart) n.cart.visible = on; } if (on) n.update(dt, tick + i, cam); });
     this.staff.forEach((m, i) => { const d = m.g.position.distanceTo(cam.position), st = d > 12 ? 3 : 1; m.acc = (m.acc || 0) + dt; if ((tick + i) % st) return; if (d < 24) { m.update(m.acc, 0); if (m.ctl) m.ctl.tick(m.acc); } m.acc = 0; });
   }
   flying(dt) {
+    if (this.packs.length) this.packing(dt);
     for (let i = this.fly.length - 1; i >= 0; i--) { const f = this.fly[i]; f.t += dt / f.d; if (f.t < .25) continue; const t = clamp((f.t - .25) / .75, 0, 1), y = this.cart.rotation.y; t1.set(this.cart.position.x + Math.sin(y) * .5, .72, this.cart.position.z + Math.cos(y) * .5); f.m.position.lerpVectors(f.from, t1, ease(t)); f.m.position.y += Math.sin(t * Math.PI) * .28; f.m.rotation.y += dt * 2.5; if (t >= 1) { this.scene.remove(f.m); this.view.mats.A.users.splice(this.view.mats.A.users.indexOf(f.m), 1); this.fly.splice(i, 1); this.emit('drop', f.p); if (f.last) this.fillCart(); } }
   }
   fillCart(list) { // savatdagi mahsulotlarni aravachaga terish (bitta mesh)
-    if (list) this.cartList = list; const g = new Geo(6000, 9000); g.stamp(this.cartGeo, 0, 0, 0); let x = -.21, z = .2, y = .47, rd = 0, lh = 0; const X1 = .21, Z1 = .84; for (const [p, n] of this.cartList || []) { const loose = p.loose, w = loose ? p.fx * 2.04 : p.w, d = loose ? p.fz * 2.04 : (p.shape === 'tray' ? .09 : p.d), h = loose ? p.fy : p.h, cnt = Math.min(p.kg && p.pack ? Math.ceil(n / 3) : p.kg ? Math.min(6, Math.ceil(n / .5) * 2) : n, 12); for (let i = 0; i < cnt; i++) { if (x + w > X1 && x > -.2) { x = -.21; z += rd + .004; rd = 0; } if (z + d > Z1 && z > .21) { z = .2; x = -.21; y += Math.max(.06, lh * .92); rd = 0; lh = 0; } if (y > .98) y = .8; g.stamp(p.cg || (p.cg = product(p, h * w < .002 ? 1 : 0)), Math.min(x + w / 2, X1 - w * .3), y, z + d / 2, (i * 37 % 10 - 5) * .012, 1, .97); x += w + .004; rd = Math.max(rd, d); lh = Math.max(lh, h); } }
+    if (list) { this.cartList = list; while (this.packs.length) this.unpack(0); } const seen = new Set; const g = new Geo(6000, 9000); g.stamp(this.cartGeo, 0, 0, 0); let x = -.21, z = .2, y = .47, rd = 0, lh = 0; const X1 = .21, Z1 = .84; for (const [p, n] of this.cartList || []) { if (bagged(p)) { // paketlar alohida shaffof mesh, oʻzgarmagani qayta yasalmaydi
+        parts(p, n).slice(0, 8).forEach((q, i) => { const key = `${p.id}|${q}|${i}`; let m = this.inCart.get(key); if (!m) { m = this.bags.make(p, q); this.cart.add(m); this.inCart.set(key, m); } seen.add(key); const { w, d, h } = m.bag; if (x + w > X1 + .02 && x > -.2) { x = -.21; z += rd + .004; rd = 0; } if (z + d > Z1 && z > .21) { z = .2; x = -.21; y += Math.max(.06, lh * .8); rd = 0; lh = 0; } if (y > .98) y = .8; m.position.set(clamp(x + w / 2, -.21 + w / 2, Math.max(-.21 + w / 2, .23 - w / 2)), y, z + d / 2); m.rotation.y = Math.PI + (i % 3 - 1) * .14; x += w + .004; rd = Math.max(rd, d); lh = Math.max(lh, h); }); continue; }
+      const loose = p.loose, w = loose ? p.fx * 2.04 : p.w, d = loose ? p.fz * 2.04 : (p.shape === 'tray' ? .09 : p.d), h = loose ? p.fy : p.h, cnt = Math.min(n, 12); for (let i = 0; i < cnt; i++) { if (x + w > X1 && x > -.2) { x = -.21; z += rd + .004; rd = 0; } if (z + d > Z1 && z > .21) { z = .2; x = -.21; y += Math.max(.06, lh * .92); rd = 0; lh = 0; } if (y > .98) y = .8; g.stamp(p.cg || (p.cg = product(p, h * w < .002 ? 1 : 0)), Math.min(x + w / 2, X1 - w * .3), y, z + d / 2, (i * 37 % 10 - 5) * .012, 1, .97); x += w + .004; rd = Math.max(rd, d); lh = Math.max(lh, h); } }
+    for (const [k, m] of this.inCart) if (!seen.has(k)) { this.bags.free(m); this.inCart.delete(k); }
     const o = this.cart.geometry; this.cart.geometry = g.build(); o.dispose();
   }
-  lod() { const cam = this.view.cam.position, N = Q[this.view.level].near; for (const c of chunks) { const d = Math.hypot(c.cx - cam.x, c.cz - cam.z) - 1.1, n = c.isNear ? d < N + .8 : d < N; if (n !== c.isNear) { c.isNear = n; c.mn.visible = n; if (n) c.mf.layers.disable(0); else c.mf.layers.enable(0); } } }
+  lod() { const cam = this.view.cam.position, N = Q[this.view.level].near; let want = null, wd = N + 2.5; for (const c of chunks) { const d = Math.hypot(c.cx - cam.x, c.cz - cam.z) - 1.1; if (!c.mn) { if (d < wd) { wd = d; want = c; } continue; } const n = c.isNear ? d < N + .8 : d < N; if (n !== c.isNear) { c.isNear = n; c.mn.visible = n; if (n) c.mf.layers.disable(0); else c.mf.layers.enable(0); } } if (want && this.mode !== 'menu') this.near(want); } // bir kadrda koʻpi bilan bitta boʻlak yigʻiladi
   hoverTick(dt) {
     if ((this.hT = (this.hT || 0) + dt) < .05) return; this.hT = 0; let s = null; if (this.mode === 'walk' && !this.inspect && this.ptr && !this.dragging) { ray.setFromCamera(t3.set(this.ptr.x, this.ptr.y, 0), this.view.cam); s = this.slotAt(ray.ray.origin, ray.ray.direction, 7); }
     if (!s && this.guide && this.mode === 'walk' && !this.inspect) { let b = 1e9; for (const c of chunks) for (const q of c.slots) if (q.left && q.p.id === this.guide) { const d = this.slotDist(q); if (d < 2.6 && d + Math.abs(q.min[1] - 1.1) * .3 < b) { b = d + Math.abs(q.min[1] - 1.1) * .3; s = q; } } } if (s !== this.hover) { this.hover = s; if (s && s.p.foto && !this.own(s.p)) this.hdTex(s.p); this.emit('hover', s); }
     this.box.visible = !!s; if (s) { this.box.position.set((s.min[0] + s.max[0]) / 2, (s.min[1] + s.max[1]) / 2, (s.min[2] + s.max[2]) / 2); this.box.scale.set(s.max[0] - s.min[0] + .006, s.max[1] - s.min[1] + .006, s.max[2] - s.min[2] + .006); }
   }
   screen(x, y, z) { t1.set(x, y, z).project(this.view.cam); const c = this.view.r.domElement; return t1.z > 1 ? null : [(t1.x + 1) / 2 * c.clientWidth, (1 - t1.y) / 2 * c.clientHeight]; }
-  doorTick(dt) { const d = this.door; let near = this.p.z > 11.2 && Math.abs(this.p.x - 9) < 3; for (const n of this.npcs) if (n.m.g.visible && Math.abs(n.z - 14) < 2.4 && Math.abs(n.x - 9) < 2.5) near = true; const o = damp(d.o, near ? 1 : 0, 4, dt); if (Math.abs(o - d.o) > 1e-4) { d.o = o; d.m[0].position.x = 8.1 - o * 1.65; d.m[1].position.x = 9.9 + o * 1.65; } }
+  doorTick(dt) { const d = this.door; let near = this.p.z > DOOR.z - 2.8 && Math.abs(this.p.x - DOOR.x) < 3; for (const n of this.npcs) if (n.m.g.visible && Math.abs(n.z - DOOR.z) < 2.4 && Math.abs(n.x - DOOR.x) < 2.5) near = true; const o = damp(d.o, near ? 1 : 0, 4, dt); if (Math.abs(o - d.o) > 1e-4) { d.o = o; d.m[0].position.x = DOOR.x - .9 - o * 1.65; d.m[1].position.x = DOOR.x + .9 + o * 1.65; } }
   // ---------- qo'lga olib ko'rish ----------
   openInspect(s) { this.c.vx = this.c.vy = 0; this.inR = this.inT; this.lookSlot(s); this.inspect = { s, t: 0, r: .5, vr: 0 }; this.dim.visible = true; this.show(s.p); this.stop(); this.box.visible = false; this.hover = null; this.emit('hover', null); }
   own(p) { return !!(this.photos && this.photos.url.has(p.id)); }
@@ -231,8 +262,8 @@ class Npc {
     if (this.st === 'walk' || this.st === 'out' || this.st === 'in') {
       const t = this.path[this.k]; if (!t) { this.arrive(); } else { const dx = t.x - this.x, dz = t.z - this.z, d = Math.hypot(dx, dz); if (d < (this.k === this.path.length - 1 ? .15 : .35)) { this.k++; if (this.k >= this.path.length) this.arrive(); } else { const want = Math.atan2(dx, dz), da = wrap(want - this.yaw); this.yaw = wrap(this.yaw + clamp(da, -dt * 3.4, dt * 3.4)); v = this.bias * clamp(Math.cos(da) * 1.2, .05, 1); const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw), see = (x, z, r) => { const ax = x - this.x, az = z - this.z, f = ax * fx + az * fz, s = ax * fz - az * fx; return f > .1 && f < r && Math.abs(s) < .55; }; let stop = false; if (G.mode !== 'menu' && see(G.p.x, G.p.z, 1.7)) stop = true; if (!stop) for (const n of G.npcs) if (n !== this && n.m.g.visible && see(n.x, n.z, 1.55) && (n.i < this.i || n.st === 'look')) { stop = true; break; } if (stop) { v = 0; this.block += dt * 1.3; if (this.block > 1.6) { v = this.bias * .8; this.yaw += dt * .9; if (this.block > 3) { this.block = 0; if (this.st === 'walk' && !this.lane) { this.left++; this.next(); } } } } } }
     } else if (this.st === 'look') { this.t -= dt; if (this.goal) { const w = Math.atan2(-this.goal.nx, -this.goal.nz); this.yaw = wrap(this.yaw + clamp(wrap(w - this.yaw) * 4, -2.6, 2.6) * dt); } if (this.t < 0) this.next(); }
-    else if (this.st === 'pay') { this.t -= dt; this.yaw = wrap(this.yaw + clamp(wrap(Math.PI / 2 - this.yaw) * 4, -2.6, 2.6) * dt); const K = this.lane.cashier; if (this.t > 0 && this.feeds > 0 && K.canPlace() && (this.bp = (this.bp || 0) + dt) > .55) { this.bp = 0; this.feeds--; const p = P[Math.random() * P.length | 0]; K.feed(G.prop(p), p, p.kg ? 1 : 1, t1.set(this.x + .25, .95, this.z - 1.1)); } if (this.t < 0 && (K.free || this.t < -9)) { const L = this.lane; L.busy = null; K.clear(); K.on = {}; K.set('off'); this.lane = null; this.path = [{ x: this.x, z: this.z }, { x: L.x - 1.2, z: 9.6 }, { x: 7.9 + Math.random() * .8, z: 12.4 }, { x: 8.4, z: 16 }, { x: 4, z: 22 }]; const p = G.nav.path(L.x - 1.2, 9.8, 8.3, 12.2); if (p) this.path = [{ x: this.x, z: this.z }, ...p, { x: 8.4, z: 16 }, { x: 4, z: 22 }]; this.k = 1; this.st = 'out'; } }
-    else if (this.st === 'gone') { this.t -= dt; if (this.t < 0) { this.x = 14; this.z = 22; this.left = 3 + Math.random() * 5 | 0; const s = spots[Math.random() * spots.length | 0]; const p = G.nav.path(9.7, 12.4, s.x, s.z) || [{ x: 9.7, z: 12.4 }]; this.goal = s; this.path = [{ x: 14, z: 22 }, { x: 9.7, z: 16.5 }, ...p]; this.k = 1; this.st = 'in'; } }
+    else if (this.st === 'pay') { this.t -= dt; this.yaw = wrap(this.yaw + clamp(wrap(Math.PI / 2 - this.yaw) * 4, -2.6, 2.6) * dt); const K = this.lane.cashier; if (this.t > 0 && this.feeds > 0 && K.canPlace() && (this.bp = (this.bp || 0) + dt) > .55) { this.bp = 0; this.feeds--; const p = P[Math.random() * P.length | 0]; K.feed(G.prop(p), p, p.kg ? 1 : 1, t1.set(this.x + .25, .95, this.z - 1.1)); } if (this.t < 0 && (K.free || this.t < -9)) { const L = this.lane; L.busy = null; K.clear(); K.on = {}; K.set('off'); this.lane = null; const X = DOOR.x, Z = DOOR.z, O = [{ x: X - .6, z: Z + 2 }, { x: X - 5, z: Z + 8 }]; this.path = [{ x: this.x, z: this.z }, { x: L.x - 1.2, z: L.z + 2.7 }, { x: X - 1.1 + Math.random() * .8, z: Z - 1.6 }, ...O]; const p = G.nav.path(L.x - 1.2, L.z + 2.9, X - .7, Z - 1.8); if (p) this.path = [{ x: this.x, z: this.z }, ...p, ...O]; this.k = 1; this.st = 'out'; } }
+    else if (this.st === 'gone') { this.t -= dt; if (this.t < 0) { const X = DOOR.x + .7, Z = DOOR.z; this.x = X + 4.3; this.z = Z + 8; this.left = 3 + Math.random() * 5 | 0; const s = spots[Math.random() * spots.length | 0]; const p = G.nav.path(X, Z - 1.6, s.x, s.z) || [{ x: X, z: Z - 1.6 }]; this.goal = s; this.path = [{ x: X + 4.3, z: Z + 8 }, { x: X, z: Z + 2.5 }, ...p]; this.k = 1; this.st = 'in'; } }
     this.sp = damp(this.sp, v, 7, dt); this.x += Math.sin(this.yaw) * this.sp * dt; this.z += Math.cos(this.yaw) * this.sp * dt;
     const g = this.m.g; g.position.set(this.x, 0, this.z); g.rotation.y = this.yaw; if (this.cart) { this.cart.position.set(this.x + Math.sin(this.yaw) * .5, 0, this.z + Math.cos(this.yaw) * .5); this.cart.rotation.y = this.yaw; }
     // uzoqdagilar kamroq kadrda yangilanadi

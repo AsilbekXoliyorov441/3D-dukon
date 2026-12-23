@@ -35,7 +35,7 @@ export class Cashier {
   get free() { return !this.jobs.length; }
   canPlace() { const j = this.jobs.at(-1); return this.jobs.filter(j => j.st === 'belt' || j.st === 'put').length < 7 && (!j || j.st !== 'put' && (j.st !== 'belt' || j.z > this.z0 + j.r + .1)); }
   // mahsulotni lentaga qoʻyish; from - aravacha yoki xaridor qoʻli
-  feed(mesh, p, q, from) { const r = clamp((p.loose ? (p.fz || p.w) : p.w / 2), .03, .15), n = this.jobs.length; const j = { m: mesh, p, q, r, h: clamp(p.loose ? (p.fy || p.w) : p.h, .03, .34), st: 'put', t: 0, z: this.z0, x: this.l.x + ((this.n = (this.n || 0) + 1) % 3 - 1) * .05, yaw: -Math.PI / 2 + (this.n % 5 - 2) * .12, from: from.clone(), big: r > .115 || p.w * p.h > .05 || q >= 2 && p.kg }; mesh.position.copy(from); this.jobs.push(j); return j; }
+  feed(mesh, p, q, from) { const B = mesh.bag, r = B ? clamp(B.d / 2, .04, .15) : clamp((p.loose ? (p.fz || p.w) : p.w / 2), .03, .15), n = this.jobs.length; const j = { m: mesh, p, q, r, h: B ? clamp(B.h, .06, .34) : clamp(p.loose ? (p.fy || p.w) : p.h, .03, .34), st: 'put', t: 0, z: this.z0, x: this.l.x + ((this.n = (this.n || 0) + 1) % 3 - 1) * .05, yaw: -Math.PI / 2 + (this.n % 5 - 2) * .12, from: from.clone(), big: B && B.w > .13 || r > .115 || p.w * p.h > .05 || q >= 2 && p.kg }; mesh.position.copy(from); this.jobs.push(j); return j; }
   clear() { for (const j of this.jobs) this.on.gone ? this.on.gone(j) : this.G.unprop(j.m); this.jobs.length = 0; this.cur = null; }
   play(k) { this.m.play(k); }
   set(mode) { this.mode = mode; this.seq = null; if (mode === 'off') { this.A.free(0); this.A.free(1); this.A.look = null; this.speed = 1; } this.show(null); }

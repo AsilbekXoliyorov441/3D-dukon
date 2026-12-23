@@ -85,7 +85,7 @@
   body #findBtn{height:44px;font-size:14.5px;gap:8px;padding:0 42px 0 12px;white-space:nowrap;overflow:hidden;border-radius:13px}body #mic{width:42px;height:44px}
   body #tools{border-radius:13px;padding:0 2px}body #tools>button{width:40px;height:44px}#tools>button svg,#mic svg,#findBtn svg{width:20px;height:20px}
   #set{top:52px;padding:12px;gap:9px}#set b{font-size:13.5px}#set .sr{font-size:14px}.seg button{height:40px;font-size:13.5px}
-  #toast{top:calc(60px + var(--sat));padding:8px 14px;font-size:13.5px;line-height:1.3;border-radius:11px}.haslist #toast,.racing #toast{top:calc(116px + var(--sat))}
+  #toast{top:calc(60px + var(--sat));padding:8px 14px;font-size:13.5px;line-height:1.3;border-radius:11px}.haslist #toast{top:calc(116px + var(--sat))}
   #tip{padding:5px 10px;border-radius:9px}#tip b{font-size:12.5px;line-height:1.3;max-width:200px;overflow:hidden;text-overflow:ellipsis}#tip span{font-size:15px;line-height:1.25}#tip small{font-size:12px;line-height:1.3}#tip .nr{display:none}
   body:has(#toast.on) #tip{opacity:0}
   #bub{font-size:13.5px;padding:7px 12px;max-width:210px}
@@ -137,7 +137,6 @@
   #recWrap{padding:10px 0 0}#recWrap h3,.sec{font-size:15.5px;font-weight:700;margin:0 14px 8px}
   #recipes{display:flex;gap:8px;overflow-x:auto;padding:0 14px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:14px}#recipes::-webkit-scrollbar{display:none}
   .rec{padding:9px 11px;border-radius:13px;line-height:1.3}#recipes .rec{flex:none;width:180px;scroll-snap-align:start}.rec b{font-size:14.5px}.rec small{font-size:12.5px}#recipes .rec small{white-space:nowrap}.recs{zoom:.9}
-  #recWrap .rec.game{width:calc(100% - 28px);margin:8px 14px 0;padding:9px 12px}#recWrap .rec.game small{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
   .home .sec{margin:16px 14px 8px}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px 16px}
   .tile{position:relative;display:flex;min-height:74px;padding:9px 0 0 11px;border-radius:13px;overflow:hidden;text-align:left;background:#F1F3F6;background:color-mix(in srgb,var(--c) 11%,#fff)}.tile.sale{background:var(--yel)}.tile:active{filter:brightness(.96)}
   .tile span{flex:1;min-width:0;z-index:1;padding-bottom:8px}.tile b{display:block;font-size:14px;line-height:1.2;font-weight:700;text-wrap:balance}.tile small{font-size:12.5px;color:#4B5463}.tile .ci{flex:none;align-self:flex-end;width:62px;height:62px;margin:0 6px 6px 2px;object-fit:contain}
