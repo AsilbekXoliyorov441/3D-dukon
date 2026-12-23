@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "start": "python3 -m http.server 8765 --bind 127.0.0.1",
+    "seo": "node tools/seo.mjs",
     "test": "node --test tests/hisob.mjs",
     "test:brauzer": "node tests/brauzer.mjs"
   },

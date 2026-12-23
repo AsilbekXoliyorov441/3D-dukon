@@ -1,6 +1,6 @@
 // Qo'shimcha imkoniyatlar: savatni yuborish, buyurtma, ovoz, tarozi, til va o'rnatish. main.js bitta chaqiriq bilan ulaydi.
 import { el, svg, ICON, store } from './shop.js';
-import { BY } from './catalog.js';
+import { BY, DEPTS } from './catalog.js';
 import { lang, setLang, tr } from './i18n.js';
 import { Share } from './share.js';
 import { Voice } from './voice.js';
@@ -18,7 +18,9 @@ export function extras(D) {
   const w = el('button', '', 'Tarozida tortish'); $('#pcF').prepend(w); w.onclick = () => { const p = D.game.inspect && D.game.inspect.s.p; if (p) D.scale.go(p); }; const oc = S.openCard.bind(S); S.openCard = s => { w.hidden = !canWeigh(s.p); oc(s); };
   document.querySelectorAll('[data-lang]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.lang === lang); b.onclick = () => { if (b.dataset.lang !== lang) setLang(b.dataset.lang); }; });
   // havola bilan kelganlar: do'konga kirgach ochiladi
-  const u = new URL(location.href), cart = u.searchParams.get('savat'); if (cart != null || u.searchParams.has('oyin')) { u.searchParams.delete('savat'); u.searchParams.delete('oyin'); history.replaceState(history.state, '', u); } if (cart != null) $('#enter').addEventListener('click', () => setTimeout(() => D.share.incoming(cart), 900), { once: true });
+  const u = new URL(location.href), cart = u.searchParams.get('savat'), dep = u.searchParams.get('bolim'); if (cart != null || dep != null || u.searchParams.has('oyin')) { u.searchParams.delete('savat'); u.searchParams.delete('oyin'); u.searchParams.delete('bolim'); history.replaceState(history.state, '', u); } if (cart != null) $('#enter').addEventListener('click', () => setTimeout(() => D.share.incoming(cart), 900), { once: true });
+  if (dep && Object.hasOwn(DEPTS, dep)) $('#enter').addEventListener('click', () => setTimeout(() => { S.open('#cat'); S.setCat(dep); }, 700), { once: true }); // matnli katalogdan kelganlar
+  if (lang === 'ru') $('#katLink').href = '/ru/';
   // olib tashlangan o'yindan qolgan yozuvlar: o'yin paytida yopilgan bo'lsa, xaridorning asl savati qaytadi
   const old = store.get('raceCart', null); if (Array.isArray(old)) { S.items = new Map(old.filter(([i, q]) => BY[i] && q > 0)); S.changed(); S.refill(); } try { for (const k of ['raceCart', 'raceBest']) localStorage.removeItem('rasta-' + k); } catch (e) {}
 }
