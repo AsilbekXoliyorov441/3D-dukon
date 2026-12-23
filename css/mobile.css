@@ -70,3 +70,105 @@
   #ck{min-width:330px;top:8px;right:calc(8px + var(--sr));bottom:8px}#ck header{padding:4px 4px 0 14px}#ckS{padding:0 14px 6px}.pap,.stage{padding-left:14px;padding-right:14px}#now{min-height:52px;padding:4px 10px 4px 6px}#rcL{min-height:0;margin:2px 0}.tl{padding:2px 18px 0;font-size:13.5px}.tot{margin:4px 14px 8px;padding:6px 14px 8px}.tot b{font-size:24px}.stage{padding-bottom:10px;gap:6px}.pays button{height:58px}#scan{height:46px}.s-cash{overflow:auto;flex:1 1 auto}.pay #rcL,.pay #now,.cash .pap,.wait .pap{display:none}
 }
 @media (max-width:760px){.pq .pa{width:40px;height:44px}}
+
+/* ---- Ixcham telefon ko'rinishi ----
+   Yozuv pog'onasi: 12.5 izoh, 13.5 yordamchi, 14.5 asosiy, 17 sarlavha. Kiritish maydonlari 16px (iPhone kattalashtirib yubormasin).
+   Tugmalar ixcham ko'rinadi, bosiladigan joyi esa ::after bilan 44px gacha kengaytirilgan. */
+@media (max-width:760px){
+  :root{--rail:calc(60px + var(--sab));--gap:10px}
+  body{font-size:14.5px}
+  body :is(.step button,.gs button,#chips button,.lnk,#clear,.two2 .btn2,#cashB button,#cashO button){position:relative}
+  body :is(.step button,.gs button,#chips button,.lnk,#clear,.two2 .btn2,#cashB button,#cashO button)::after{content:'';position:absolute;inset:-5px 0}
+
+  /* yuqori qator */
+  body #top{gap:8px;top:calc(8px + var(--sat))}
+  body #findBtn{height:44px;font-size:14.5px;gap:8px;padding:0 42px 0 12px;white-space:nowrap;overflow:hidden;border-radius:13px}body #mic{width:42px;height:44px}
+  body #tools{border-radius:13px;padding:0 2px}body #tools>button{width:40px;height:44px}#tools>button svg,#mic svg,#findBtn svg{width:20px;height:20px}
+  #set{top:52px;padding:12px;gap:9px}#set b{font-size:13.5px}#set .sr{font-size:14px}.seg button{height:40px;font-size:13.5px}
+  #toast{top:calc(60px + var(--sat));padding:8px 14px;font-size:13.5px;line-height:1.3;border-radius:11px}.haslist #toast,.racing #toast{top:calc(116px + var(--sat))}
+  #tip{padding:5px 10px;border-radius:9px}#tip b{font-size:12.5px;line-height:1.3;max-width:200px;overflow:hidden;text-overflow:ellipsis}#tip span{font-size:15px;line-height:1.25}#tip small{font-size:12px;line-height:1.3}#tip .nr{display:none}
+  body:has(#toast.on) #tip{opacity:0}
+  #bub{font-size:13.5px;padding:7px 12px;max-width:210px}
+
+  /* pastki tasma, savat, joystik */
+  #deps,#near{padding:8px var(--gap) calc(8px + var(--sab));gap:6px;border-radius:16px 16px 0 0}
+  .dp{height:44px;padding:0 12px 0 6px;gap:6px;border-radius:11px;font-size:13.5px}.dp.sale{padding-left:12px}.dp .th,.nb .th{zoom:.82}
+  .nb,.nb .ng{height:44px}.nb{border-radius:11px;padding:0 2px 0 6px}.nb .ng{gap:6px}.nt b{font-size:13px;max-width:136px;line-height:1.25}.nt span{font-size:14px;line-height:1.2}.nt small{font-size:12px;max-width:64px}.nb .na{width:40px;height:40px;border-radius:10px;font-size:14px}
+  .nh{height:44px;padding:0 12px 0 10px;border-left-width:5px;border-radius:11px;line-height:1.2}.nh b{font-size:13.5px}.nh small{font-size:12px}
+  #joy{width:104px;height:104px;right:14px;bottom:calc(var(--rail) + 14px)}
+  #cartBtn{height:48px;padding:0 14px 0 6px;gap:10px;font-size:15px;border-radius:14px;bottom:calc(var(--rail) + 14px)}#cartBtn .ic{width:36px;height:36px;border-radius:10px}#cartBtn .ic>svg{width:21px;height:21px}#cbN{min-width:20px;height:20px;font-size:12px;line-height:20px;top:-6px;right:-7px}
+  #act{height:48px;font-size:15px;padding:0 18px;border-radius:14px;bottom:calc(var(--rail) + 128px);white-space:nowrap}
+
+  /* ro'yxat */
+  body #list{top:calc(58px + var(--sat));padding:2px;border-radius:13px}#list .lm>button{height:44px;width:40px}#list .lm>.lg{gap:8px}.lg em{font-size:13px;padding:5px 7px;border-radius:8px}.lg b{font-size:14px}.lg small{font-size:12.5px}#list>button{font-size:14px}
+
+  /* panellar */
+  .grab{width:36px;height:4px;margin-top:7px}
+  .dh{padding:2px 4px 4px 16px}.dh h2,#rcHead{font-size:17px}
+  /* katalog: sarlavha o'rnida qidiruvning o'zi */
+  #cat .dh{position:absolute;right:4px;top:15px;padding:0}#cat .dh h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #q{height:44px;margin:7px 0 0 14px;width:calc(100% - 66px);border-width:1.5px;padding:0 12px;flex:none}
+  #chips{padding:9px 14px;gap:6px}#chips button{height:34px;padding:0 12px;border-radius:17px;font-size:13.5px}
+  #sortBar{padding:0 8px 4px 14px;font-size:13px}#sort{height:34px;border:0;font-size:16px;font-weight:500;padding:0 2px;text-align:right}
+  .gh{padding:2px 14px;gap:7px;min-height:38px}.gh::before{height:16px;width:4px}.gh b{font-size:14.5px}.gh small{font-size:12.5px}.lnk{font-size:13px}
+  .prod{padding:0 4px 0 14px;contain-intrinsic-size:auto 60px}.pg{gap:10px;padding:7px 0}.prod .th,.row .th{zoom:.84}.pm b{font-size:14.5px;line-height:1.22;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.pm small{font-size:12.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pp b{font-size:15px}.pp s,.pp .off{font-size:12.5px}.pa,.pq .pa{width:40px;height:44px;margin-left:2px}.pq{margin-left:4px;font-size:14px}.pq.in .pa{width:34px;height:36px}.pa svg{width:19px;height:19px}
+  #recWrap{padding:0 14px 8px}#recWrap h3,.sec{font-size:14.5px;margin:4px 0 6px}.sec{margin:8px 14px 4px}#recipes{gap:6px}.rec{padding:8px 10px;border-radius:11px;line-height:1.3}.rec b{font-size:14.5px}.rec small{font-size:12.5px}#recipes .rec small{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.recs{zoom:.86}
+  .dep{margin:0 14px 10px;border-left-width:4px;padding-left:10px}.deph{min-height:40px}.deph b{font-size:14.5px}.deph small,.deph em{font-size:12.5px}.gs button{min-height:32px;font-size:13px}
+  #catBar{height:46px;margin:8px 10px calc(8px + var(--sab));padding:0 14px;gap:10px;border-radius:13px;font-size:15px}
+
+  /* savat: narx va soni o'ngda ustma-ust, amallar ikki ustunda */
+  #cart .row{grid-template-columns:44px minmax(0,1fr) auto;gap:3px 10px;padding:8px 14px}.row .rm{grid-row:span 2}.rm b{font-size:14.5px;line-height:1.22}.rm small{font-size:12.5px}.rp{font-size:15px;text-align:right}.row .step{grid-column:3;justify-self:end}
+  .row .step{border-radius:10px}.row .step button{width:36px;height:34px}.row .step span{min-width:30px;font-size:14px}
+  .ft{grid-template-columns:1fr 1fr;padding:8px 14px calc(10px + var(--sab));gap:7px}.ft>*{grid-column:1/3}.sum{font-size:20px}.sum span:first-child{font-size:14.5px}#sumSave{font-size:13px}
+  #budW{grid-template-columns:1fr 132px;font-size:13.5px;gap:4px 10px}#bud{height:36px;font-size:16px;font-weight:500;padding:0 10px}#budT{font-size:13px}
+  .btn{height:48px;font-size:15px;border-radius:13px}.btn2{height:46px;font-size:14.5px;border-radius:12px}
+  .ft #toTill{grid-column:1}.ft #toSelf{grid-column:2;font-size:14px;padding:0 6px;height:48px}.ft #toSelf svg{display:none}.ft .two2{gap:7px}.ft .two2 .btn2{height:38px;font-size:12.5px;padding:0 4px;gap:5px;white-space:nowrap;background:none;border:1px solid var(--line)}.ft .two2 svg{width:17px;height:17px}
+  #cart #clear{position:absolute;top:13px;right:50px;min-height:40px;font-size:13px;padding:0 8px;text-decoration:none}
+  .empty{padding:28px 20px}.empty b{font-size:16px}
+
+  /* mahsulot kartasi */
+  #card{padding:0 14px calc(10px + var(--sab));max-height:56%}#card .grab{margin-bottom:6px}#pcX{top:6px;right:4px}#pcB,#pcS{font-size:13px}#card h2{font-size:17px;margin:1px 40px 1px 0}
+  .price{margin:7px 0;padding:5px 10px 6px}.price b{font-size:26px}.price span{font-size:13.5px;margin-left:4px}.price s{font-size:13px;min-height:0}
+  #pcE div{font-size:14px}#pcE i{height:4px}#pcE small,#pcA{font-size:12.5px}#pcC{font-size:13.5px}
+  #pcQ .step,#pcQ .step button{height:48px}#pcQ .step button{width:42px}#pcAdd{font-size:15px}.pr2{gap:8px}
+  #pcSim{font-size:14px}#pcSim small{font-size:12.5px}#pcF button{font-size:13.5px}#pcD summary{font-size:14px;padding:11px 0}#pcI{font-size:13.5px}
+
+  /* kassa */
+  #ck header{padding:4px 4px 0 14px}#ckS{padding:0 14px 8px;font-size:12.5px}#ckS li{border-top-width:3px;padding-top:3px}.pap,.stage{padding-left:14px;padding-right:14px}
+  #now{min-height:52px;padding:5px 12px 5px 8px;border-radius:12px;gap:10px}#now b{font-size:14.5px}#now strong{font-size:16px}#now div small,#now>small{font-size:13px}.scan #rcL{display:none}
+  #ck.done header{padding:14px 14px 8px}.pp .off{margin-left:5px}
+  .tl{padding:6px 18px 0;font-size:13.5px}.tot{margin:6px 14px 10px;padding:8px 14px;border-radius:12px}.tot b{font-size:23px}.tot small{font-size:13px}
+  .stage{gap:8px;padding-bottom:12px}.stage h3{font-size:14.5px}#scan{height:50px;font-size:16px}#scanN{font-size:13px}.pb{height:4px}.pays button{height:60px;gap:3px;font-size:13.5px}.pays svg{width:23px;height:23px}.stage .note{font-size:12.5px}
+  #cashO button,#cashB button{height:38px;font-size:13px}#cashB button.note{font-size:13px}.cs div{padding:1px 2px;font-size:13.5px}.cs b{font-size:15px}.cs .back b{font-size:19px}.c2 .btn2{height:48px;padding:0 12px;font-size:14px}
+  .two .btn2{font-size:13.5px;padding:0 6px}
+  #okT{font-size:16px}#paper{font-size:13px;padding:16px 14px 20px}#paper small{font-size:12px}#paper .pl{font-size:17px}#paper .pt{font-size:16px}
+
+  /* kirish ekrani, xarita, oynalar */
+  #start .side{padding:16px 16px calc(12px + var(--sab));gap:10px;border-radius:20px 20px 0 0}#start h1{font-size:20px}#heroes{gap:6px}#heroes button{font-size:13px;padding:4px 4px 6px;border-radius:12px}#heroes span{margin-bottom:4px;aspect-ratio:1.12}#start small{font-size:12px;line-height:1.35}#enter{height:50px;font-size:16px;border-radius:14px}
+  #planH{font-size:13px}#planI h3{font-size:16px}#planI p,.pd small{font-size:12.5px}.pd b{font-size:14.5px}
+}
+@media (max-width:374px){body #findBtn{font-size:13.5px;gap:6px;padding-left:10px}body #tools>button{width:38px}}
+@media (max-width:760px) and (max-height:700px){#joy{width:96px;height:96px}#card{max-height:62%}}
+
+/* yonbosh telefon: balandlik kam, shuning uchun sarlavhalar qisqa, ro'yxatga ko'proq joy */
+@media (max-height:520px) and (min-width:761px) and (pointer:coarse){
+  body{font-size:14.5px}
+  body :is(.step button,.gs button,#chips button,.lnk,#clear,.two2 .btn2,.two .btn2,#cashB button,#cashO button,#sort){position:relative}
+  body :is(.step button,.gs button,#chips button,.lnk,#clear,.two2 .btn2,.two .btn2,#cashB button,#cashO button)::after{content:'';position:absolute;inset:-4px 0}
+  #brand{font-size:15px;padding:13px 14px}body #findBtn,body #mic{height:42px}body #findBtn{font-size:14.5px;white-space:nowrap}#tools button{height:40px}
+  #toast{top:58px;padding:7px 14px;font-size:13.5px}#tip{padding:5px 10px;border-radius:9px}#tip b{font-size:12.5px}#tip span{font-size:15px}#tip .nr{display:none}body:has(#toast.on) #tip{opacity:0}
+  #cartBtn{height:48px;font-size:15px;gap:10px;padding:0 14px 0 6px;border-radius:14px}#cartBtn .ic{width:36px;height:36px}#near{left:calc(196px + var(--sl))}
+  #list{top:56px;width:220px;padding:6px}#list>button{font-size:13.5px;padding:5px 6px}
+  #cat .dh{position:absolute;right:4px;top:7px;padding:0}#cat .dh h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#q{height:40px;margin:8px 0 0 14px;width:calc(100% - 66px);border-width:1.5px}
+  #chips{padding:7px 14px}#chips button{height:32px;padding:0 12px;font-size:13.5px}#sortBar{padding:0 8px 2px 14px;font-size:13px}#sort{height:32px;border:0;font-size:16px;font-weight:500;text-align:right}
+  .gh{padding:0 14px;min-height:36px}.prod{padding:0 4px 0 14px}.pg{gap:10px;padding:6px 0}.prod .th,.row .th{zoom:.8}.pm b,.rm b{font-size:14px;line-height:1.22}.pm small,.rm small{font-size:12.5px;line-height:1.3}.pp b,.rp{font-size:15px}.pp .off{margin-left:5px;font-size:12.5px}#recWrap{padding:0 14px 8px}
+  #cart .dh{padding:2px 4px 0 14px}.dh h2,#rcHead{font-size:16px}#cart #clear{position:absolute;top:4px;right:50px;min-height:40px;font-size:13px;padding:0 8px;text-decoration:none}
+  #cart .row{grid-template-columns:42px minmax(0,1fr) auto;gap:2px 10px;padding:6px 14px}.row .rm{grid-row:span 2}.rp{text-align:right}.row .step{grid-column:3;justify-self:end}.row .step button{width:36px;height:32px}.row .step span{min-width:28px;font-size:14px}
+  .ft{grid-template-columns:1fr 1fr;padding:6px 14px calc(8px + var(--sab));gap:6px}.ft>*{grid-column:1/3}.sum{font-size:18px;line-height:1.2}.sum span:first-child{font-size:14px}#budW{font-size:13px;grid-template-columns:1fr 120px;gap:2px 10px}#bud{height:32px;font-size:16px;font-weight:500}
+  .ft #toTill,.ft #toSelf{height:42px;font-size:14px;padding:0 6px}.ft #toTill{grid-column:1}.ft #toSelf{grid-column:2}.ft #toSelf svg{display:none}.ft .two2{gap:6px}.ft .two2 .btn2{height:34px;font-size:12.5px;padding:0 4px;gap:5px;white-space:nowrap;background:none;border:1px solid var(--line)}.ft .two2 svg{width:16px;height:16px}
+  #card h2{font-size:16px}.price b{font-size:24px}#pcAdd{height:44px;font-size:15px}
+  #ck header{min-height:40px}#ckS{font-size:12.5px;padding:0 14px 5px}.cash #ckS,.done #ckS{display:none}#ck.cash #ckS,#ck.done #ckS{display:none}#ck.done header{padding:8px 14px 4px;min-height:0}.scan #rcL{display:none}#now{min-height:48px}#now b{font-size:14px}
+  .tot{margin:2px 14px 6px;padding:6px 14px}.tot b{font-size:20px}.stage{gap:5px;padding-bottom:8px}.stage h3{font-size:14px}#cashO button,#cashB button{height:34px;font-size:12.5px}.cs div{padding:0 2px;font-size:13px}.cs b{font-size:14px}.cs .back b{font-size:17px}.c2 .btn2,.c2 .btn{height:42px;font-size:14px;padding:0 12px}
+  #okT{font-size:15px}#backL{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#backL span{flex:none;padding:3px 8px;font-size:12.5px}#paper{font-size:13px;padding:12px 14px 16px}.two{gap:6px}.two .btn2{height:34px;font-size:12.5px;padding:0 4px}.two .btn{height:42px;font-size:14.5px}.stage .note{font-size:12.5px}
+}

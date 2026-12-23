@@ -4,7 +4,7 @@ export const buzz = n => { try { if (matchMedia('(pointer:coarse)').matches && n
 export function sheet(el, close) {
   let st = 0, x0 = 0, y0 = 0, d = 0, v = 0, ly = 0, lt = 0, sc = null;
   el.addEventListener('touchstart', e => {
-    st = 0; if (!mob.matches || e.touches.length > 1 || !el.classList.contains('on') || e.target.closest('input,#chips')) return;
+    st = 0; if (!mob.matches || e.touches.length > 1 || !el.classList.contains('on') || e.target.closest('input:focus,select,#chips')) return;
     sc = e.target.closest('.sc') || el; const t = e.touches[0]; x0 = t.clientX; y0 = ly = t.clientY; lt = e.timeStamp; d = v = 0; st = 1;
   }, { passive: true });
   el.addEventListener('touchmove', e => {
