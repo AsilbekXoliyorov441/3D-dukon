@@ -51,9 +51,6 @@
   #pcF button{min-height:44px}#pcD{margin-top:4px}#pcD summary{padding:12px 0}
 
   /* kassa: bitta yaxlit panel */
-  #ck{padding:4px 0 var(--sab);max-height:62%;box-shadow:0 -8px 40px rgba(8,12,22,.28)}#ck.cash{max-height:84%}#ck.done{max-height:90%}
-  #ck header{padding:6px 6px 2px 16px}#rcHead{font-size:17px}#ckS{padding:0 16px 8px}.pap,.stage{padding-left:16px;padding-right:16px}#now{min-height:60px}#rcL{min-height:0;max-height:15vh;margin:2px 0}.tl{padding:4px 20px 0;font-size:14px}.tot{margin:6px 16px 10px;padding:9px 14px 10px}.tot b{font-size:28px}.stage{padding-bottom:14px}
-  #scanN{color:var(--mut)}#fast{min-width:104px}.pays button{height:76px}#cashO button,#cashB button{height:46px;font-size:13.5px}.s-cash{overflow:auto;flex:0 1 auto}
   #start small{font-size:13px}#enter{height:58px}
 }
 
@@ -68,7 +65,6 @@
   #start .side{width:54vw;padding:16px 24px 16px calc(24px + var(--sl));gap:10px}#start .lock,#start p{display:none}#start.load .lock{display:flex}#start h1{font-size:20px;margin:auto 0 0}#start small{font-size:13px}#heroes span{aspect-ratio:1.5;background-size:400% auto}#enter{height:48px;flex:none}
   .drawer{width:min(400px,56vw)}.dh{padding:8px 8px 6px 16px}.ft{padding:8px 16px;gap:6px}.ft .btn,.ft .btn2{height:44px}#clear{padding:0 10px}#q{height:44px;flex:none}#chips{padding:8px 16px}.sum{font-size:20px}
   #card{right:calc(12px + var(--sr));width:min(360px,48vw);padding:12px 16px;max-height:calc(100% - 16px)}#card h2{font-size:18px}.price{margin:4px 0 8px}.price b{font-size:28px}
-  #ck{min-width:330px;top:8px;right:calc(8px + var(--sr));bottom:8px}#ck header{padding:4px 4px 0 14px}#ckS{padding:0 14px 6px}.pap,.stage{padding-left:14px;padding-right:14px}#now{min-height:52px;padding:4px 10px 4px 6px}#rcL{min-height:0;margin:2px 0}.tl{padding:2px 18px 0;font-size:13.5px}.tot{margin:4px 14px 8px;padding:6px 14px 8px}.tot b{font-size:24px}.stage{padding-bottom:10px;gap:6px}.pays button{height:58px}#scan{height:46px}.s-cash{overflow:auto;flex:1 1 auto}.pay #rcL,.pay #now,.cash .pap,.wait .pap{display:none}
 }
 @media (max-width:760px){.pq .pa{width:40px;height:44px}}
 
@@ -171,14 +167,6 @@
   #pcSim{font-size:14px}#pcSim small{font-size:12.5px}#pcF button{font-size:13.5px}#pcD summary{font-size:14px;padding:11px 0}#pcI{font-size:13.5px}
 
   /* kassa */
-  #ck header{padding:4px 4px 0 14px}#ckS{padding:0 14px 8px;font-size:12.5px}#ckS li{border-top-width:3px;padding-top:3px}.pap,.stage{padding-left:14px;padding-right:14px}
-  #now{min-height:52px;padding:5px 12px 5px 8px;border-radius:12px;gap:10px}#now b{font-size:14.5px}#now strong{font-size:16px}#now div small,#now>small{font-size:13px}.scan #rcL{display:none}
-  #ck.done header{padding:14px 14px 8px}.pp .off{margin-left:5px}
-  .tl{padding:6px 18px 0;font-size:13.5px}.tot{margin:6px 14px 10px;padding:8px 14px;border-radius:12px}.tot b{font-size:23px}.tot small{font-size:13px}
-  .stage{gap:8px;padding-bottom:12px}.stage h3{font-size:14.5px}#scan{height:50px;font-size:16px}#scanN{font-size:13px}.pb{height:4px}.pays button{height:60px;gap:3px;font-size:13.5px}.pays svg{width:23px;height:23px}.stage .note{font-size:12.5px}
-  #cashO button,#cashB button{height:38px;font-size:13px}#cashB button.note{font-size:13px}.cs div{padding:1px 2px;font-size:13.5px}.cs b{font-size:15px}.cs .back b{font-size:19px}.c2 .btn2{height:48px;padding:0 12px;font-size:14px}
-  .two .btn2{font-size:13.5px;padding:0 6px}
-  #okT{font-size:16px}#paper{font-size:13px;padding:16px 14px 20px}#paper small{font-size:12px}#paper .pl{font-size:17px}#paper .pt{font-size:16px}
 
   /* kirish ekrani, xarita, oynalar */
   #start .side{padding:16px 16px calc(12px + var(--sab));gap:10px;border-radius:20px 20px 0 0}#start h1{font-size:20px}#heroes{gap:6px}#heroes button{font-size:13px;padding:4px 4px 6px;border-radius:12px}#heroes span{margin-bottom:4px;aspect-ratio:1.12}#start small{font-size:12px;line-height:1.35}#enter{height:50px;font-size:16px;border-radius:14px}
@@ -204,7 +192,4 @@
   .ft{grid-template-columns:1fr 1fr;padding:6px 14px calc(8px + var(--sab));gap:6px}.ft>*{grid-column:1/3}.sum{font-size:18px;line-height:1.2}.sum span:first-child{font-size:14px}#budW{font-size:13px;grid-template-columns:1fr 120px;gap:2px 10px}#bud{height:32px;font-size:16px;font-weight:500}
   .ft #toTill,.ft #toSelf{height:42px;font-size:14px;padding:0 6px}.ft #toTill{grid-column:1}.ft #toSelf{grid-column:2}.ft #toSelf svg{display:none}.ft .two2{gap:6px}.ft .two2 .btn2{height:34px;font-size:12.5px;padding:0 4px;gap:5px;white-space:nowrap;background:none;border:1px solid var(--line)}.ft .two2 svg{width:16px;height:16px}
   #card h2{font-size:16px}.price b{font-size:24px}#pcAdd{height:44px;font-size:15px}
-  #ck header{min-height:40px}#ckS{font-size:12.5px;padding:0 14px 5px}.cash #ckS,.done #ckS{display:none}#ck.cash #ckS,#ck.done #ckS{display:none}#ck.done header{padding:8px 14px 4px;min-height:0}.scan #rcL{display:none}#now{min-height:48px}#now b{font-size:14px}
-  .tot{margin:2px 14px 6px;padding:6px 14px}.tot b{font-size:20px}.stage{gap:5px;padding-bottom:8px}.stage h3{font-size:14px}#cashO button,#cashB button{height:34px;font-size:12.5px}.cs div{padding:0 2px;font-size:13px}.cs b{font-size:14px}.cs .back b{font-size:17px}.c2 .btn2,.c2 .btn{height:42px;font-size:14px;padding:0 12px}
-  #okT{font-size:15px}#backL{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#backL span{flex:none;padding:3px 8px;font-size:12.5px}#paper{font-size:13px;padding:12px 14px 16px}.two{gap:6px}.two .btn2{height:34px;font-size:12.5px;padding:0 4px}.two .btn{height:42px;font-size:14.5px}.stage .note{font-size:12.5px}
 }

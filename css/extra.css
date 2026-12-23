@@ -42,7 +42,5 @@
 #billT .bt{align-items:center;margin-top:5px;padding:10px 14px;border-radius:12px;background:var(--ink);color:#fff}#billT .bt b{font-size:22px;font-weight:800}
 #billOk{flex:none;width:100%}
 .s-pay .ph{display:flex;align-items:center;justify-content:space-between;gap:10px}
-@media (max-width:760px){#ck.check{height:80%;max-height:80%}}
-@media (max-height:480px){#ck.check{height:auto;max-height:none}#ck.check #ckS{display:none}#ck.check #bill{min-height:60px}.bl{padding:4px 2px}#billT{gap:0;font-size:13.5px}#billT .bt{padding:5px 12px;margin-top:2px}}
 /* qaytim boʻlmaganda ham chek ichida aylansin, tugmalar joyida qolsin */
-#ck .s-done #okT{grid-row:1}#ck .s-done #backL{grid-row:2}#ck .s-done #paper{grid-row:3;min-height:0}#ck .s-done .two{grid-row:4}
+#ck .s-done .okh{grid-row:1}#ck .s-done #backL{grid-row:2}#ck .s-done #paper{grid-row:3;min-height:0}#ck .s-done .two{grid-row:4}

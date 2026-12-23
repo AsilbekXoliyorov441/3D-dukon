@@ -216,16 +216,16 @@ addEventListener('error',e=>{if(!window.RASTA&&(e.error||e.target&&e.target.tagN
 @media (max-width:760px){#ck{left:0;right:0;width:auto;min-width:0;top:auto;bottom:0;border-radius:22px 22px 0 0}.pay #rcL,.pay #now,.cash .pap,.wait .pap,.wait .tl{display:none}}
 </style>
 <section id="sc" aria-label="Tarozi"></section>
-<section id="ck" aria-label="Kassa"><header><span id="rcHead"></span><button id="ckX" class="close" data-i="x" aria-label="Kassani bekor qilish"></button></header><ol id="ckS"><li>Skaner</li><li>Toʻlov</li><li>Chek</li></ol>
+<section id="ck" aria-label="Kassa"><header><div class="ckh"><span id="rcHead"></span><small id="ckN"></small></div><button id="ckX" class="close" data-i="x" aria-label="Kassani bekor qilish"></button></header><ol id="ckS"><li>Skaner</li><li>Toʻlov</li><li>Chek</li></ol>
   <div class="pap"><div id="now" aria-live="polite"></div><div id="rcL"></div></div>
   <div class="tl"><div><span id="rcN"></span><span id="rcF"></span></div><div class="sv"><span>Chegirma</span><span id="rcSv"></span></div></div>
   <div class="tot"><span>Jami</span><b id="rcT"></b><small>soʻm</small></div>
   <div class="stage s-scan"><div class="pb"><u id="scanB"></u></div><button id="scan" class="btn">Skanerlash <kbd>Boʻsh joy</kbd></button><span id="scanN"></span><button id="fast" class="btn2" aria-pressed="false">Tezroq</button></div>
   <div class="stage s-check"><h3 id="billH" tabindex="-1">Hisobni tekshiring</h3><div id="bill" tabindex="0" aria-labelledby="billH"></div><div id="billT"></div><button id="billOk" class="btn">Toʻlovga oʻtish</button></div>
-  <div class="stage s-pay"><div class="ph"><h3>Toʻlov usuli</h3><button class="lnk" data-pay="check">Hisobni koʻrish</button></div><div class="pays"><button class="btn2" data-pay="card" data-i="card" data-s="28">Karta</button><button class="btn2" data-pay="cash" data-i="cash" data-s="28">Naqd</button><button class="btn2" data-pay="qr" data-i="qr" data-s="28">QR kod</button></div><div class="note">Bu demo: pul yechilmaydi, karta raqami soʻralmaydi.</div></div>
-  <div class="stage s-cash"><h3>Qancha pul berasiz?</h3><div id="cashO"></div><div id="cashB" role="group" aria-label="Kupyura qoʻshish"></div><div class="cs"><div><span>Toʻlash kerak</span><b id="cashD"></b></div><div><span>Berildi</span><b id="cashG"></b></div><div><span id="cashL"></span><b id="cashR"></b></div></div><div class="c2"><button class="btn2" data-pay="back">Orqaga</button><button id="cashC" class="btn2">Tozalash</button><button id="cashOk" class="btn">Pulni berish</button></div></div>
-  <div class="stage s-wait"><div id="waitI"></div><b id="waitT" role="status"></b></div>
-  <div class="stage s-done"><div id="okT" role="status"></div><div id="backL" aria-label="Qaytim kupyuralari"></div><div id="paper"></div><div class="two"><button id="save" class="btn2">Rasm qilib saqlash</button><button id="copy" class="btn2">Nusxalash</button><button id="again" class="btn">Xaridni davom ettirish</button></div></div>
+  <div class="stage s-pay"><div class="ph"><h3>Toʻlov usuli</h3><button class="lnk" data-pay="check">Hisobni koʻrish</button></div><div class="pays"><button data-pay="card"><i data-i="card" data-s="24"></i><span><b>Karta</b><small>Terminalga tekkizasiz</small></span></button><button data-pay="cash"><i data-i="cash" data-s="24"></i><span><b>Naqd</b><small>Qaytim darrov hisoblanadi</small></span></button><button data-pay="qr"><i data-i="qr" data-s="24"></i><span><b>QR kod</b><small>Telefoningiz bilan skanerlaysiz</small></span></button></div><div class="note">Bu demo: pul yechilmaydi, karta raqami soʻralmaydi.</div></div>
+  <div class="stage s-cash"><div class="cs"><div><span>Toʻlash kerak</span><b id="cashD"></b></div><div><span>Berildi</span><b id="cashG"></b></div><div><span id="cashL"></span><b id="cashR"></b></div></div><h3>Qancha pul berasiz?</h3><div id="cashO"></div><div id="cashB" role="group" aria-label="Kupyura qoʻshish"></div><div class="c2"><button class="btn2" data-pay="back" data-i="prev" data-s="22" aria-label="Orqaga"></button><button id="cashC" class="btn2">Tozalash</button><button id="cashOk" class="btn">Pulni berish</button></div></div>
+  <div class="stage s-wait"><div id="waitI"></div><b id="waitT" role="status"></b><span id="waitM"></span></div>
+  <div class="stage s-done"><div class="okh"><i data-i="check" data-s="26"></i><div><div id="okT" role="status"></div><small id="okS"></small></div></div><div id="backL" aria-label="Qaytim kupyuralari"></div><div id="paper"></div><div class="two"><button id="save" class="btn2">Rasm qilib saqlash</button><button id="copy" class="btn2">Nusxalash</button><button id="again" class="btn">Xaridni davom ettirish</button></div></div>
 </section>
 
 <style>
@@ -234,7 +234,7 @@ addEventListener('error',e=>{if(!window.RASTA&&(e.error||e.target&&e.target.tagN
 <input id="phIn" type="file" accept="image/*" hidden aria-label="Qadoq surati">
 <div id="ph" role="dialog" aria-label="Suratni qadoqqa joylash" hidden><div><h3 id="phT"></h3><canvas id="phC"></canvas><label for="phZ">Suratni surib joylang, kattaligini shu yerda oʻzgartiring<input id="phZ" type="range" min="1" max="4" step="0.01" value="1"></label><small>Oʻzingiz olgan suratni qoʻying: qadoqning old tomoni toʻliq koʻrinsin. Surat faqat shu brauzerda saqlanadi.</small><div class="b2"><button id="phNo" class="btn2">Bekor qilish</button><button id="phOk" class="btn">Qadoqqa qoʻyish</button></div></div></div>
 
-<link rel="stylesheet" href="css/mobile.css"><link rel="stylesheet" href="css/extra.css">
+<link rel="stylesheet" href="css/mobile.css"><link rel="stylesheet" href="css/extra.css"><link rel="stylesheet" href="css/kassa.css">
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
