@@ -1,14 +1,15 @@
 // Odamlar: Microsoft Rocketbox avatarlari (MIT). Skelet 23 suyak, animatsiya kvaternion jadvalidan o'qiladi.
 import * as THREE from '../vendor/three.module.min.js';
 const dec = (s, T) => { const b = atob(s), n = b.length, a = new Uint8Array(n); for (let i = 0; i < n; i++) a[i] = b.charCodeAt(i); return new T(a.buffer); };
-let D = null, NB = 23; const B = {}; // suyak indekslari
+let D = null, NB = 23; const people = {}; // odam fayli umumiy fayldan oldin ham kelishi mumkin
+const B = {}; // suyak indekslari
 const q1 = new THREE.Quaternion, q2 = new THREE.Quaternion, q3 = new THREE.Quaternion, m1 = new THREE.Matrix4, m2 = new THREE.Matrix4;
 const v = Array.from({ length: 14 }, () => new THREE.Vector3);
 export function initPeople(json) {
   D = json; NB = json.bones.length; D.bones.forEach((b, i) => B[b.replace('Bip01 ', '')] = i);
-  D.people = {}; const c = D.clips; D.clips = {}; addClips(c);
+  D.people = people; const c = D.clips; D.clips = {}; addClips(c);
 }
-export const addPerson = (n, p) => { D.people[n] = p; };
+export const addPerson = (n, p) => { people[n] = p; };
 export function addClips(L) { for (const k in L) { const c = L[k]; c.Q = dec(c.q, Int16Array); c.T = dec(c.t, Float32Array); c.q = c.t = null; D.clips[k] = c; } }
 export const clipInfo = k => D.clips[k];
 const geos = {};
